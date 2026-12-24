@@ -114,7 +114,7 @@ kbd{display:inline-block;font:700 13px/1 "Trebuchet MS","Segoe UI",sans-serif;pa
   <p class="glavno"><kbd>Levi Shift</kbd> preklopi meh: en pritisk ven, naslednji noter</p>
   <p>Če se tipke ne odzivajo, najprej klikni na harmoniko.</p>
   <ul>
-    <li><b>Vrsta A</b> <kbd>&lt;</kbd> ali <kbd>1</kbd> <kbd>Y</kbd> <kbd>X</kbd> … <kbd>-</kbd> <kbd>Desni Shift</kbd></li>
+    <li><b>Vrsta A</b> <kbd>&lt;</kbd> <kbd>Y</kbd> <kbd>X</kbd> … <kbd>-</kbd> <kbd>Desni Shift</kbd></li>
     <li><b>Vrsta B</b> <kbd>Caps Lock</kbd> <kbd>A</kbd> <kbd>S</kbd> … <kbd>Ž</kbd></li>
     <li><b>Vrsta C</b> <kbd>Tab</kbd> ali <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> … <kbd>Đ</kbd></li>
     <li><b>Vrsta S</b> <kbd id="prvaS">3</kbd> … <kbd>9</kbd></li>
@@ -625,7 +625,7 @@ function uporabiZamik(){
     g.tipka = TIPKE[g.r][g.i + ({S:2, C:1}[g.r] || 0) + zamik.tipke[g.r]];
     if (g.tipka) poTipki.set(g.tipka, g);
   }
-  for (const t of ["IntlBackslash", "Backquote", "Digit1"]) if (!poTipki.has(t)) poTipki.set(t, gumbi.find(g => g.oznaka === "A0"));   // rezervne tipke za A0
+  for (const t of ["IntlBackslash", "Backquote"]) if (!poTipki.has(t)) poTipki.set(t, gumbi.find(g => g.oznaka === "A0"));   // rezervne tipke za A0
   if (!poTipki.has("Tab")) poTipki.set("Tab", gumbi.find(g => g.oznaka === "C0"));      // Tab vedno igra C0
   try { localStorage.setItem("harmonika-zamik-5", JSON.stringify(zamik)); } catch (e) {}
   osvezi();
