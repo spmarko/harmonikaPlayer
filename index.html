@@ -57,6 +57,25 @@ kbd{display:inline-block;font:700 13px/1 "Trebuchet MS","Segoe UI",sans-serif;pa
 @media (prefers-reduced-motion:reduce){.odziv{animation-name:pojavi}@keyframes pojavi{0%,80%{opacity:1}100%{opacity:0}}}
 [hidden]{display:none!important}
 .gledam .navodila,.gledam .polton,.gledam .nastavitve label:not(:has(#glasMel,#glasBas,#napis)),.gledam .preklop{display:none}.gledam .gumb{cursor:default}
+/* gledalec: vedno cela harmonika; na telefonu večji pritisnjeni gumbi in izpis, kaj se igra */
+.gledam svg{min-width:0}.gledam #smer{pointer-events:none}
+#igra{display:none;min-height:34px;font:700 24px/34px "Trebuchet MS","Segoe UI",sans-serif;color:#1d6d9c;text-align:center;white-space:nowrap;overflow:hidden;max-width:100%}.vlek #igra{color:#b5341f}
+#obrniTelefon{display:none;font-size:13px;color:#6b6256}
+#zivoOdzivi button{touch-action:manipulation}
+@media (max-width:760px),(max-height:520px){
+  .gledam{gap:8px;padding:8px 10px 14px}.gledam .okvir{overflow:hidden}
+  .gledam #igra{display:block}.gledam .gumb text,.gledam .nastavitve label:has(#napis){display:none}
+  .gledam .gumb circle{transform-box:fill-box;transform-origin:center}.gledam .gumb.igra circle{transform:scale(1.35)}
+  .gledam #zivoOdzivi{flex-basis:100%;order:-1;text-align:center}.gledam #zivoOdzivi button{font-size:30px;padding:9px 20px}
+  .gledam input[type=range]{height:28px}
+}
+@media (max-width:760px) and (orientation:portrait){.gledam .okvir{width:calc(100% + 16px)}.gledam #obrniTelefon{display:block}}
+@media (max-height:520px) and (orientation:landscape){
+  body.gledam{display:grid;grid-template-columns:auto minmax(190px,1fr);align-content:center;justify-items:center;gap:6px 12px;min-height:100dvh}
+  .gledam .okvir{grid-column:1;grid-row:1/8;width:auto}.gledam svg{width:min(66vw,calc((100dvh - 22px)*1.36));display:block}
+  .gledam>:not(.okvir,script,#zivoVhod,.odziv,.prisel){grid-column:2}
+  .gledam .zivo{font-size:14px;gap:6px 10px}.gledam #zivoOdzivi button{font-size:26px;padding:7px 12px}.gledam #smer{padding:7px 12px;font-size:14px;min-width:0}
+}
 .viri{font-size:14px;margin:0;color:#6b6256;text-align:center}.viri a{color:inherit}
 :focus-visible{outline:3px solid #1d6d9c;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#desno,#mehg{transition:none}}
@@ -78,6 +97,7 @@ kbd{display:inline-block;font:700 13px/1 "Trebuchet MS","Segoe UI",sans-serif;pa
   <g id="levo"></g>
   <g id="desno"></g>
 </svg></div>
+<div id="igra" aria-hidden="true"></div>
 <button id="smer" type="button"></button>
 <div class="nastavitve">
   <label>Na gumbih <select id="napis"><option value="oznaka">oznake</option><option value="ton">toni</option><option value="tipka">tipke</option><option value="">nič</option></select></label>
@@ -261,7 +281,7 @@ const ZVOKI = {
 let ctx, mel, bas, valMel, valBas, fOst, fSvet, fBas, gOdmev;
 function pripraviZvok(){
   if (ctx) { if (ctx.state !== "running") ctx.resume(); return; }
-  ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint:"interactive"});
+  ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint:window.gledam ? "balanced" : "interactive"});
   const izhod = ctx.createDynamicsCompressor();
   izhod.threshold.value = -14; izhod.ratio.value = 4; izhod.attack.value = .01; izhod.release.value = .25;
   izhod.connect(ctx.destination);
@@ -589,8 +609,8 @@ function osvezi(){
   $("smer").textContent = s ? "← Meh ven (vlek) →" : "→ Meh noter (potisk) ←";
   for (const g of gumbi) g.napis.textContent = n === "oznaka" ? g.oznaka : n === "ton" ? imeVDuru(g.imena[s], g.vrsta === "mel") || "?" : n === "tipka" ? napisTipke(g.tipka) : "";
 }
-function vklopi(g){ const t = g.toni[smer()].map(m => m + dur().premik); g.ustavi = t.length ? zaigraj(t, g.vrsta) : () => {}; g.el.classList.add("igra"); }
-function izklopi(g){ if (g.ustavi) g.ustavi(); g.ustavi = null; g.el.classList.remove("igra"); }
+function vklopi(g){ const t = g.toni[smer()].map(m => m + dur().premik); g.ustavi = t.length ? zaigraj(t, g.vrsta) : () => {}; g.el.classList.add("igra"); if (window.naPritisk) naPritisk(); }
+function izklopi(g){ if (g.ustavi) g.ustavi(); g.ustavi = null; g.el.classList.remove("igra"); if (window.naPritisk) naPritisk(); }
 function pritisni(vir, g){
   if (demoUre.length) demoUtihni();
   if (drzani.get(vir) === g) return;
@@ -766,6 +786,6 @@ narisi(); postavi(); uporabiZamik(); tabelaS();
 </script>
 <!-- Melodija: lastni posnetki. Basi in akordi: La Melodiosa 1.0, Petri Pohjanmies 2026, CC BY, obrezano in zankano (vzorci.json) -->
 <script src="nastavitve.js"></script>
-<script src="v-zivo.js?5"></script>
+<script src="v-zivo.js?6"></script>
 </body>
 </html>

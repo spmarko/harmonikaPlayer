@@ -159,12 +159,19 @@
     window.gledam = true; document.body.classList.add("gledam");
     const napis = el("span", {id:"zivoNapis", textContent:"Povezujem …"});
     const nazaj = el("button", {type:"button", textContent:"Igraj sam"}); nazaj.onclick = () => { location.hash = ""; };
+    const obrat = el("span", {id:"obrniTelefon", textContent:"Obrni telefon ležeče za večjo harmoniko."});
+    /* izpis pritisnjenih gumbov; največ enkrat na sliko zaslona */
+    let risem = 0; window.naPritisk = () => { if (!risem) risem = requestAnimationFrame(() => { risem = 0;
+      const p = gumbi.filter(g => g.ustavi), m = p.filter(g => g.vrsta === "mel").map(g => g.oznaka), b = p.filter(g => g.vrsta !== "mel").map(g => g.oznaka);
+      $("igra").textContent = m.join(" ") + (b.length ? (m.length ? "  ·  " : "") + "bas " + b.join(" ") : ""); }); };
+    let budno = null; const ostaniBuden = () => { if (zZvokom && navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").then(w => budno = w, () => {}); };
     const klikni = [0, 0, 0]; let posiljam = 0;
     const odzivi = el("span", {id:"zivoOdzivi", hidden:true}, ...ODZIVI.map((o, i) => { const b = el("button", {type:"button", textContent:o, ariaLabel:["Zaploskaj", "Na zdravje", "Srček"][i]}); b.onclick = () => {
       if (!povezan) return; poletiOdziv(i); klikni[i] = Math.min(8, klikni[i] + 1);
       if (!posiljam) posiljam = setTimeout(() => { posiljam = 0; gor({o:klikni.splice(0, 3, 0, 0, 0)}); }, Math.max(1200, stevilo * 60));
     }; return b; }));
-    vrstica.replaceChildren(el("b", {className:"rdece", textContent:"● Gledaš v živo"}), napis, odzivi, nazaj);
+    vrstica.replaceChildren(el("b", {className:"rdece", textContent:"● Gledaš v živo"}), napis, odzivi, nazaj, obrat);
+    naloziVzorce("moja").then(nabori).catch(() => {});             // posnetke prenesi že, preden gledalec klikne
     const ime = el("input", {id:"zivoIme", maxLength:24, placeholder:"Tvoje ime", ariaLabel:"Tvoje ime", autocomplete:"off"});
     try { ime.value = localStorage.getItem("harmonika-ime") || ""; } catch (e) {}
     const opomba = el("small", {textContent:"Harmonikar vidi ime in vrsto naprave."}); opomba.setAttribute("role", "status");
@@ -172,7 +179,8 @@
     vhod.onsubmit = e => {
       e.preventDefault();
       if (cistoIme(ime.value).length < 2) { opomba.textContent = "Najprej vpiši svoje ime (vsaj 2 črki)."; opomba.className = "rdece"; ime.focus(); return; }
-      pripraviZvok(); vhod.remove(); odzivi.hidden = false; mojeIme = cistoIme(ime.value); zZvokom = true;
+      if (navigator.audioSession) navigator.audioSession.type = "playback";      // iPhone: zvok tudi pri izklopljenem zvonjenju
+      pripraviZvok(); vhod.remove(); odzivi.hidden = false; mojeIme = cistoIme(ime.value); zZvokom = true; ostaniBuden();
       try { localStorage.setItem("harmonika-ime", mojeIme); } catch (e) {}
       gor({});
     };
@@ -215,6 +223,11 @@
     }
     const hej = nov => { const z = performance.now(); if (z - zadnjiHej < (nov === "caka" ? 60000 : nov ? 4000 : redno())) return; zadnjiHej = z; gor({nov:!!nov}); };
     addEventListener("pagehide", () => gor({adijo:true}));
+    let skritOd = 0; document.addEventListener("visibilitychange", () => {      // vrnitev iz drugega programa ali zaklenjenega telefona
+      if (document.visibilityState !== "visible") { skritOd = performance.now(); return; }
+      if (zZvokom) pripraviZvok(); ostaniBuden();
+      if (performance.now() - skritOd > 3000) { vsiGor(); osnova = Infinity; zadnji = 0; zadnjiHej = -1e9; if (povezan) hej(true); }
+    });
     k = odpriKanal(koda, {
       odprt: () => { osnova = Infinity; povezan = false; if (!konec) napis.textContent = "Harmonikar še ne igra. Čakam …"; zadnjiHej = -1e9; hej(true); },
       sporocilo: v => {
