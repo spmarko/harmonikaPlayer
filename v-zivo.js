@@ -25,11 +25,15 @@
     if (peer) { poslji({e:"k"}); const p = peer; peer = null; setTimeout(() => p.destroy(), 300); }
     gledalci.clear(); zacetniGumb(sporocilo);
   }
+  function razlog(vrsta){
+    if (vrsta === "browser-incompatible") return "Ta brskalnik ne podpira prenosa v živo (WebRTC). Poskusi v Chromu ali Edgeu.";
+    return "Povezovalni strežnik 0.peerjs.com ni dosegljiv (" + String(vrsta || "neznano") + "). Verjetno ga blokira omrežje, VPN ali dodatek v brskalniku. Poskusi prek mobilnih podatkov.";
+  }
   function zacni(){
     let koda; try { koda = localStorage.getItem("harmonika-zivo"); } catch (e) {}
     if (!/^[a-z0-9]{10}$/.test(koda || "")) koda = naKodo();
     try { localStorage.setItem("harmonika-zivo", koda); } catch (e) {}
-    vrstica.replaceChildren(el("span", {textContent:"Povezujem …"}));
+    if (!poskus) vrstica.replaceChildren(el("span", {textContent:"Povezujem …"}));
     const p = peer = new Peer(PREDPONA + koda, MOZNOSTI);
     p.on("open", () => { poskus = 0; if (peer === p && !$("zivoStevilo")) vZivo(koda); });
     p.on("connection", c => {
@@ -44,7 +48,11 @@
         p.destroy(); peer = null;
         if (++poskus > 4) { try { localStorage.removeItem("harmonika-zivo"); } catch (x) {} poskus = 0; }
         setTimeout(zacni, 2500);
-      } else if (!$("zivoStevilo")) { peer = null; p.destroy(); zacetniGumb("Povezava ni uspela. Preveri internet ali poskusi v drugem omrežju."); }
+      } else if (!$("zivoStevilo")) {
+        peer = null; p.destroy();
+        if (++poskus < 4) { vrstica.replaceChildren(el("span", {textContent:`Povezujem … (poskus ${poskus + 1} od 4)`})); setTimeout(zacni, 1500 * poskus); return; }
+        poskus = 0; zacetniGumb(razlog(e.type));
+      }
     });
   }
   function vZivo(koda){
