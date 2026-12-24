@@ -190,7 +190,10 @@ const BASI = {
   7:["D","Es"], 8:["d","es"], 9:["A","B"], 10:["a","b"], 11:["E","F"]
 };
 /* Goter: posneto na lastni harmoniki; "dm" je molov akord */
-const BASI_GOTER = {...BASI, 9:["A","D"], 10:["a","dm"], 11:["G","E"]};
+const BASI_GOTER = {
+  1:["c","g"], 2:["C","G"], 3:["f","c"], 4:["F","C"], 5:["b","f"], 6:["B","F"],
+  7:["G","E"], 8:["a","dm"], 9:["A","D"], 10:["d","es"], 11:["D","Es"]
+};
 /* Tipke za vrste A, B, C in S. Basi se igrajo z miško ali prstom. */
 const TIPKE = {
   A:"IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight".split(" "),
@@ -611,7 +614,7 @@ function uporabiZamik(){
   for (const v of [...drzani.keys()]) spusti(v);
   poTipki.clear();
   const basi = $("model").value === "Goter" ? BASI_GOTER : BASI;
-  for (const g of gumbi) if (!g.r) { g.imena = basi[g.oznaka]; g.toni = g.imena.map(basToni); }
+  for (const g of gumbi) if (!g.r) { g.imena = basi[g.oznaka]; g.toni = g.imena.map(basToni); g.vrsta = g.imena[0] === g.imena[0].toLowerCase() ? "akord" : "bas"; }
   for (const g of gumbi) if (g.r) {
     const ima = g.r !== "S" || g.oznaka in tonS;
     g.el.style.display = ima ? "" : "none";
@@ -738,7 +741,7 @@ for (const d of DRSNIKI) {
   d.addEventListener("input", nastaviBarvo);
   d.addEventListener("change", () => {
     shraniBarvo(); d.blur(); pripraviZvok();
-    if (d.id === "mocBasa") { const b = gumbi.find(g => g.oznaka === "5"); const u = zaigraj(b.toni[0].map(m => m + dur().premik), "bas"); setTimeout(u, 700); }
+    if (d.id === "mocBasa") { const b = gumbi.find(g => g.vrsta === "bas"); const u = zaigraj(b.toni[0].map(m => m + dur().premik), "bas"); setTimeout(u, 700); }
     else poskusi("C5");
   });
 }
