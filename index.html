@@ -137,7 +137,7 @@ const ZAPOREDJA = {
 /* Vrsta S = poltoni, pri vsakem modelu drugačni. Zapis v uglasitvi C-F-B: gumb:["noter", "ven"]; prazno = ton še ni znan.
    Gumb, ki ga model nima (npr. S000 pri Goterju), izpusti in ne bo narisan. Nov model dodaš tako, da kopiraš vrstico in spremeniš ime. */
 const MODELI = {
-  "Klavžar": {S000:["",""], S00:["",""], S0:["",""], S:["Es5","Cis5"], S1:["Fis5","Cis4"], S2:["",""], S3:["",""]},
+  "Klavžar": {S000:["Cis4","As4"], S00:["As4","Fis4"], S0:["Fis4","Cis4"], S:["Es5","Cis5"], S1:["Fis5","As5"], S2:["Cis5","Fis5"], S3:["As5","Cis6"]},
   "Goter":   {S00:["",""], S0:["",""], S:["Es5","Cis5"], S1:["Fis5","Cis4"], S2:["",""], S3:["",""]},
   "Po meri": {S000:["",""], S00:["",""], S0:["",""], S:["Es5","Cis5"], S1:["Fis5","Cis4"], S2:["",""], S3:["",""]}
 };
@@ -716,8 +716,9 @@ try {
   const veljaven = t => typeof t === "string" && /^(C|Cis|D|Es|E|F|Fis|G|As|A|B|H)[1-8]$/.test(t);
   const vnesi = (cilj, h) => { for (const o in cilj) for (const k of [0, 1]) if (h && h[o] && veljaven(h[o][k])) cilj[o][k] = h[o][k]; };
   const h = JSON.parse(localStorage.getItem("harmonika-modeli"));
-  if (h) for (const m in modeli) vnesi(modeli[m], h[m]);
-  else vnesi(modeli["Klavžar"], JSON.parse(localStorage.getItem("harmonika-s-1")));      // tvoje dosedanje nastavitve
+  const znan = localStorage.getItem("harmonika-klavzar-2");          // enkrat zamenjaj stare tone Klavžarja s posnetimi
+  if (h) for (const m in modeli) if (znan || m !== "Klavžar") vnesi(modeli[m], h[m]);
+  if (!znan) { if (h) localStorage.setItem("harmonika-modeli", JSON.stringify(modeli)); localStorage.setItem("harmonika-klavzar-2", "1"); }
   const m = localStorage.getItem("harmonika-model"); if (m in modeli) $("model").value = m;
 } catch (e) {}
 let tonS = modeli[$("model").value];
