@@ -468,7 +468,7 @@ function zaigrajUmetno(toni, vrsta, kljuc){
 
 for (const [naslov, redke] of [["Pogoste", false], ["Redke", true]]) {
   const s = document.createElement("optgroup"); s.label = naslov;
-  for (const k in UGLASITVE) if (["Fis-H-E", "Gis-Cis-Fis", "Es-As-Des", "E-A-D", "F-B-Es"].includes(k) === redke) s.append(new Option(k, k));
+  for (const k in UGLASITVE) if (["Fis-H-E", "G-C-F", "Gis-Cis-Fis", "Es-As-Des", "E-A-D", "F-B-Es"].includes(k) === redke) s.append(new Option(k, k));
   $("uglasitev").append(s);
 }
 $("uglasitev").value = "C-F-B";
