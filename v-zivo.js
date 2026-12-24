@@ -165,11 +165,14 @@
       if (!posiljam) posiljam = setTimeout(() => { posiljam = 0; gor({o:klikni.splice(0, 3, 0, 0, 0)}); }, Math.max(1200, stevilo * 60));
     }; return b; }));
     vrstica.replaceChildren(el("b", {className:"rdece", textContent:"● Gledaš v živo"}), napis, odzivi, nazaj);
-    const ime = el("input", {id:"zivoIme", maxLength:24, placeholder:"Tvoje ime (po želji)", ariaLabel:"Tvoje ime (po želji)", autocomplete:"off"});
+    const ime = el("input", {id:"zivoIme", maxLength:24, placeholder:"Tvoje ime", ariaLabel:"Tvoje ime", autocomplete:"off"});
     try { ime.value = localStorage.getItem("harmonika-ime") || ""; } catch (e) {}
-    const vhod = el("form", {id:"zivoVhod"}, ime, el("small", {textContent:"Harmonikar vidi ime in vrsto naprave. Ime lahko pustiš prazno."}), el("button", {id:"zivoZvok", textContent:"Klikni za zvok"}));
+    const opomba = el("small", {textContent:"Harmonikar vidi ime in vrsto naprave."}); opomba.setAttribute("role", "status");
+    const vhod = el("form", {id:"zivoVhod", noValidate:true}, ime, opomba, el("button", {id:"zivoZvok", textContent:"Klikni za zvok"}));
     vhod.onsubmit = e => {
-      e.preventDefault(); pripraviZvok(); vhod.remove(); odzivi.hidden = false; mojeIme = ime.value.trim(); zZvokom = true;
+      e.preventDefault();
+      if (cistoIme(ime.value).length < 2) { opomba.textContent = "Najprej vpiši svoje ime (vsaj 2 črki)."; opomba.className = "rdece"; ime.focus(); return; }
+      pripraviZvok(); vhod.remove(); odzivi.hidden = false; mojeIme = cistoIme(ime.value); zZvokom = true;
       try { localStorage.setItem("harmonika-ime", mojeIme); } catch (e) {}
       gor({});
     };
