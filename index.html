@@ -348,7 +348,7 @@ function zacetki(buf){
 async function naloziVzorce(ime){
   if (vzorci[ime]) return;
   vzorci[ime] = [];
-  naloziVzorce.podatki = await (naloziVzorce.prenos = naloziVzorce.prenos || fetch("vzorci.json?3").then(r => r.json()));
+  naloziVzorce.podatki = await (naloziVzorce.prenos = naloziVzorce.prenos || fetch("vzorci.json?4").then(r => r.json()));
   const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, od = new O(1, 44100, 44100);
   const seznam = await Promise.all(Object.entries(naloziVzorce.podatki[ime] || {}).map(async ([m, [a, b, d, c]]) => {
     const niz = atob(d), z = new Uint8Array(niz.length);
