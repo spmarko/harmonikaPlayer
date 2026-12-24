@@ -168,11 +168,19 @@ const OZNAKE = {
   S:"S000 S00 S0 S S1 S2 S3".split(" ")
 };
 /* Uglasitve: premik v poltonih glede na C-F-B in ali se poltoni pišejo z nižaji ali višaji */
-const UGLASITVE = {
-  "C-F-B":     {premik:0,  nizaji:true},
-  "B-Es-As":   {premik:-2, nizaji:true},
-  "Cis-Fis-H": {premik:1,  nizaji:false},
-  "A-D-G":     {premik:-3, nizaji:false}
+const UGLASITVE = {                       // od najnižje do najvišje
+  "Fis-H-E":     {premik:-6, nizaji:false},
+  "G-C-F":       {premik:-5, nizaji:true},
+  "Gis-Cis-Fis": {premik:-4, nizaji:false},
+  "A-D-G":       {premik:-3, nizaji:false},
+  "B-Es-As":     {premik:-2, nizaji:true},
+  "H-E-A":       {premik:-1, nizaji:false},
+  "C-F-B":       {premik:0,  nizaji:true},
+  "Cis-Fis-H":   {premik:1,  nizaji:false},
+  "D-G-C":       {premik:2,  nizaji:false},
+  "Es-As-Des":   {premik:3,  nizaji:true},
+  "E-A-D":       {premik:4,  nizaji:false},
+  "F-B-Es":      {premik:5,  nizaji:true}
 };
 /* Trajni zamik: spremeni 0 v -2 ... 2 */
 const zamik = {toni:{A:0,B:0,C:0,S:0}, tipke:{A:0,B:0,C:0,S:0}};
@@ -458,7 +466,12 @@ function zaigrajUmetno(toni, vrsta, kljuc){
   };
 }
 
-for (const k in UGLASITVE) $("uglasitev").add(new Option(k, k));
+for (const [naslov, redke] of [["Pogoste", false], ["Redke", true]]) {
+  const s = document.createElement("optgroup"); s.label = naslov;
+  for (const k in UGLASITVE) if (["Fis-H-E", "Es-As-Des", "E-A-D", "F-B-Es"].includes(k) === redke) s.append(new Option(k, k));
+  $("uglasitev").append(s);
+}
+$("uglasitev").value = "C-F-B";
 try { const k = localStorage.getItem("harmonika-uglasitev"); if (k in UGLASITVE) $("uglasitev").value = k; } catch (e) {}
 
 /* ---------- Risba ---------- */
