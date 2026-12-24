@@ -15,7 +15,7 @@ Izdelal M.V. (1. demo verzija)
 
 - Prenašajo se samo pritiski gumbov, smer meha in nastavitve, ne zvok. Zvok zaigra gledalčeva stran.
 - Pritiski gumbov gredo prek Supabase Realtime (varna spletna povezava). Zvok zaigra harmonika pri gledalcu.
-- Harmonikar vidi seznam gledalcev (ime po želji, vrsta naprave, čas gledanja) in njihove odzive. Seznam se nikamor ne shrani.
+- Harmonikar vidi seznam gledalcev (ime po želji, sistem in brskalnik naprave, čas gledanja) in njihove odzive. Seznam se nikamor ne shrani.
 - Naslov projekta in **javni** ključ Supabase vpišeš v `nastavitve.js`. Brez njiju je prenos v živo skrit. Tajnega ključa ne vpisuj nikoli.
 
 ## Datoteke

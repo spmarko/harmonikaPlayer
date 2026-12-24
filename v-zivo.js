@@ -43,6 +43,18 @@
   const posljiGor = (koda, v) => fetch(naslovGor, {method:"POST", keepalive:true, headers:{"Content-Type":"application/json", apikey:N.kljuc || ""},
     body:JSON.stringify({messages:[{topic:"frajton404-" + koda + "-g", event:"h", payload:v, private:false}]})}).then(r => { if (!r.ok) throw new Error(r.status); });
   const ODZIVI = ["👏", "🍺", "❤️"], NAPRAVE = {t:"📱 telefon", r:"💻 računalnik"};
+  /* Kaj brskalnik sam pove o napravi: sistem, brskalnik, na Androidu včasih model. Imena računalnika ne izda. */
+  async function opisNaprave(){
+    const u = navigator.userAgent, d = navigator.userAgentData;
+    const b = [[/Edg/, "Edge"], [/OPR\//, "Opera"], [/SamsungBrowser/, "Samsung Internet"], [/Firefox|FxiOS/, "Firefox"], [/Chrome|CriOS/, "Chrome"], [/Safari/, "Safari"]].find(x => x[0].test(u));
+    let s = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || /Macintosh/.test(u) && navigator.maxTouchPoints > 1 ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Macintosh/.test(u) ? "Mac" : /CrOS/.test(u) ? "Chromebook" : /Linux/.test(u) ? "Linux" : "";
+    if (s === "Android") {
+      let m = (/Android [^;)]*; ([^;)]+?)(?: Build[^)]*)?\)/.exec(u) || [])[1] || "";
+      try { m = (await d.getHighEntropyValues(["model"])).model || m; } catch (e) {}
+      if (m.length > 1 && !/^(Mobile|Tablet|rv:.*)$/.test(m)) s = m;
+    }
+    return [s, b && b[1]].filter(Boolean).join(", ");
+  }
   function poletiOdziv(i){                                        // znak poleti čez harmoniko
     if (document.querySelectorAll(".odziv").length > 40) return;
     const o = el("span", {className:"odziv", textContent:ODZIVI[i], ariaHidden:"true"});
@@ -77,7 +89,7 @@
     const t = el("table");
     for (const g of [...gledalci.values()].slice(0, 100)) {
       const n = el("td", {textContent:g.n === "t" ? "📱" : "💻", title:NAPRAVE[g.n] || ""});
-      t.append(el("tr", {}, n, el("td", {textContent:g.ime || "Gost " + g.st}), el("td", {textContent:cas(zdaj - g.od) + (g.zvok ? "" : " 🔇"), title:g.zvok ? "" : "Še ni vklopil zvoka"})));
+      t.append(el("tr", {}, n, el("td", {}, g.ime || "Gost " + g.st, el("small", {textContent:g.d || ""})), el("td", {textContent:cas(zdaj - g.od) + (g.zvok ? "" : " 🔇"), title:g.zvok ? "" : "Še ni vklopil zvoka"})));
     }
     d.replaceChildren(el("b", {textContent:"Gleda te: " + gledalci.size}), t); if (gledalci.size > 100) d.append(el("p", {textContent:"in še " + (gledalci.size - 100)}));
   }
@@ -89,7 +101,7 @@
       document.body.append(o); setTimeout(() => o.remove(), 3500);
     }, 700);
   }
-  const cistoIme = i => typeof i === "string" ? i.replace(/[\p{C}\s]+/gu, " ").trim().slice(0, 24).trim() : "";
+  const cistoIme = (i, n = 24) => typeof i === "string" ? i.replace(/[\p{C}\s]+/gu, " ").trim().slice(0, n).trim() : "";
   function koncaj(){
     window.oddaj = () => {}; clearInterval(utrip);
     if (kanal) { poslji({e:"k"}, true); kanal.zapri(); kanal = null; }
@@ -109,6 +121,7 @@
         const zdaj = performance.now(), nov = !gledalci.has(v.hej) || v.nov;
         const g = gledalci.get(v.hej) || {od:zdaj, st:++gost, zvok:false}; g.t = zdaj; gledalci.set(v.hej, g);
         if (v.ime !== undefined) g.ime = cistoIme(v.ime);
+        if (v.d) g.d = cistoIme(v.d, 40);
         if (v.n === "t" || v.n === "r") g.n = v.n;
         if (v.z === true && !g.zvok) { g.zvok = true; prisel(g.ime || "Gost " + g.st); }
         if (Array.isArray(v.o)) ODZIVI.forEach((_, i) => { for (let n = Math.min(8, Number(v.o[i]) || 0); n >= 1; n--) setTimeout(() => poletiOdziv(i), Math.random() * 900); });
@@ -154,7 +167,7 @@
     vrstica.replaceChildren(el("b", {className:"rdece", textContent:"● Gledaš v živo"}), napis, odzivi, nazaj);
     const ime = el("input", {id:"zivoIme", maxLength:24, placeholder:"Tvoje ime (po želji)", ariaLabel:"Tvoje ime (po želji)", autocomplete:"off"});
     try { ime.value = localStorage.getItem("harmonika-ime") || ""; } catch (e) {}
-    const vhod = el("form", {id:"zivoVhod"}, ime, el("small", {textContent:"Ime se pokaže harmonikarju. Lahko pustiš prazno."}), el("button", {id:"zivoZvok", textContent:"Klikni za zvok"}));
+    const vhod = el("form", {id:"zivoVhod"}, ime, el("small", {textContent:"Harmonikar vidi ime in vrsto naprave. Ime lahko pustiš prazno."}), el("button", {id:"zivoZvok", textContent:"Klikni za zvok"}));
     vhod.onsubmit = e => {
       e.preventDefault(); pripraviZvok(); vhod.remove(); odzivi.hidden = false; mojeIme = ime.value.trim(); zZvokom = true;
       try { localStorage.setItem("harmonika-ime", mojeIme); } catch (e) {}
@@ -163,9 +176,10 @@
     document.body.append(vhod);
 
     const jaz = naKodo(); let osnova = Infinity, zadnji = 0, zadnjic = 0, povezan = false, konec = false, k = null, zaloga = ZAMIK, stevilo = 0, zadnjiHej = 0, mojeIme = "", zZvokom = false, napak = 0;
-    const naprava = matchMedia("(pointer: coarse)").matches ? "t" : "r";
+    const naprava = matchMedia("(pointer: coarse)").matches ? "t" : "r"; let opis = "";
+    opisNaprave().then(o => { opis = o; if (povezan) gor({}); }, () => {});
     const gor = v => {                                         // če zahtevek ne gre skozi, pošlji po skupnem kanalu
-      const s = {hej:jaz, n:naprava, z:zZvokom, ime:mojeIme, ...v};
+      const s = {hej:jaz, n:naprava, d:opis, z:zZvokom, ime:mojeIme, ...v};
       if (napak > 2) { k.poslji(s); return; }
       posljiGor(koda, s).then(() => napak = 0, () => { napak++; k.poslji(s); });
     };
