@@ -189,6 +189,8 @@ const BASI = {
   1:["B","F"], 2:["b","f"], 3:["F","C"], 4:["f","c"], 5:["C","G"], 6:["c","g"],
   7:["D","Es"], 8:["d","es"], 9:["A","B"], 10:["a","b"], 11:["E","F"]
 };
+/* Goter: posneto na lastni harmoniki; "dm" je molov akord */
+const BASI_GOTER = {...BASI, 9:["A","D"], 10:["a","dm"], 11:["G","E"]};
 /* Tipke za vrste A, B, C in S. Basi se igrajo z miško ali prstom. */
 const TIPKE = {
   A:"IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight".split(" "),
@@ -216,13 +218,14 @@ function imeVDuru(ime, mel){               // zapisano ime (C-F-B) -> ime v izbr
   const d = dur(); if (!ime || !d.premik) return ime;
   const N = d.nizaji ? IMENA_B : IMENA_K;
   if (mel) { const m = midi(ime) + d.premik; return N[m % 12] + (Math.floor(m / 12) - 1); }
+  if (ime.endsWith("m")) return imeVDuru(ime.slice(0, -1)) + "m";
   const n = N[(razred(ime[0].toUpperCase() + ime.slice(1)) + d.premik + 12) % 12];
   return ime[0] === ime[0].toLowerCase() ? n.toLowerCase() : n;
 }
 function basToni(s){
-  const sedem = s.endsWith("7"), ime = s.replace("7",""), n = ime[0].toUpperCase() + ime.slice(1), t = razred(n);
+  const sedem = s.endsWith("7"), mol = s.endsWith("m"), ime = s.replace(/[7m]$/,""), n = ime[0].toUpperCase() + ime.slice(1), t = razred(n);
   if (ime === n) { const b = vObseg(t, 36); return [b, b + 12]; }
-  return (sedem ? [0,4,7,10] : [0,4,7]).map(k => vObseg(t + k, 53));
+  return (sedem ? [0,4,7,10] : mol ? [0,3,7] : [0,4,7]).map(k => vObseg(t + k, 53));
 }
 
 /* ---------- Zvok ---------- */
@@ -342,7 +345,7 @@ function zacetki(buf){
 async function naloziVzorce(ime){
   if (vzorci[ime]) return;
   vzorci[ime] = [];
-  naloziVzorce.podatki = await (naloziVzorce.prenos = naloziVzorce.prenos || fetch("vzorci.json?2").then(r => r.json()));
+  naloziVzorce.podatki = await (naloziVzorce.prenos = naloziVzorce.prenos || fetch("vzorci.json?3").then(r => r.json()));
   const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, od = new O(1, 44100, 44100);
   const seznam = await Promise.all(Object.entries(naloziVzorce.podatki[ime] || {}).map(async ([m, [a, b, d, c]]) => {
     const niz = atob(d), z = new Uint8Array(niz.length);
@@ -370,13 +373,13 @@ function klik(jakost){                    // kratek lesen klik ob pritisku in sp
 }
 /* Glasnost se mora spreminjati gladko in malo vnaprej (6 ms), sicer se na slušalkah slišijo poki. */
 const VNAPREJ = .006;
-function zaigrajVzorec(toni, vrsta, Z, nabor){
+function zaigrajVzorec(toni, vrsta, Z, nabor, cel){       // cel = posnetek celega basa ali akorda z lastne harmonike
   const t = ctx.currentTime + VNAPREJ, ov = ctx.createGain(), f = ctx.createBiquadFilter(), osc = [], jeMel = vrsta === "mel";
   const tr = +$("tremolo").value, moja = Z.vz === "moja", suhi = Z.vz === "melA" || moja;
   if (suhi && vrsta === "bas") toni = [toni[0]];          // posnetek basa že vsebuje oktavo
-  f.type = "lowpass"; f.frequency.value = jeMel ? Z.rez : vrsta === "bas" ? (suhi ? (Z.bas ? Z.bas[0] : 4000) : Z.helikon ? 2600 : 1500) : suhi ? 6000 : 3200;
+  f.type = "lowpass"; f.frequency.value = jeMel ? Z.rez : vrsta === "bas" ? (suhi ? (Z.bas ? Z.bas[0] : 4000) : Z.helikon ? 2600 : 1500) : cel ? 9000 : suhi ? 6000 : 3200;
   const odz = Z.odziv === undefined ? +$("odziv").value : Z.odziv, izvirno = odz < 0;
-  const moc = jeMel ? Z.moc : vrsta === "bas" ? (suhi ? 1.9 * (Z.bas ? Z.bas[1] : 1) : Z.helikon ? 2.5 : 2.2) : .8;
+  const moc = jeMel ? Z.moc : cel ? (vrsta === "bas" ? 1.75 * Z.bas[1] : 1.2) : vrsta === "bas" ? (suhi ? 1.9 * (Z.bas ? Z.bas[1] : 1) : Z.helikon ? 2.5 : 2.2) : .8;
   ov.gain.value = 0; ov.gain.setValueAtTime(0, t); ov.gain.linearRampToValueAtTime(moc, t + .008);
   let konec = f;
   if (jeMel && Z.eq) for (const [tip, hz, db, q] of Z.eq) {
@@ -386,7 +389,7 @@ function zaigrajVzorec(toni, vrsta, Z, nabor){
   konec.connect(ov).connect(jeMel ? mel : bas);
   if (jeMel && suhi && !moja) klik(1);
   const obrat = suhi && smer() === 1;                    // vlek in potisk imata vsak svoj posneti jeziček
-  let glasovi = jeMel ? Z.glasovi : vrsta === "akord" ? [[0,0,1],[5,0,.8]] : [[0,0,1]];
+  let glasovi = jeMel ? Z.glasovi : vrsta === "akord" && !cel ? [[0,0,1],[5,0,.8]] : [[0,0,1]];
   if (jeMel && !tr) { glasovi = glasovi.filter(g => g[1] || !g[0] || glasovi.length === 1); if (!glasovi.length) glasovi = [[0,0,1]]; }
   if (jeMel) glasovi = zGlobokim(glasovi);
   const vsota = Math.sqrt(glasovi.reduce((v, g) => v + g[2] * g[2], 0));
@@ -419,6 +422,10 @@ function zaigrajVzorec(toni, vrsta, Z, nabor){
 function zaigraj(toni, vrsta, polton){
   const jeMel = vrsta === "mel", kljuc = $("zvok").value, Z = ZVOKI[kljuc];
   if (Z.vz) {                              // basi vedno iz čistega nabora
+    if (!jeMel && Z.vz === "moja" && Z.odziv !== -1) {      // basi in akordi z iste harmonike; ORIGINAL ostane, kot je bil
+      const n = vzorci[vrsta === "bas" ? "gobas" : (toni[1] - toni[0] + 24) % 12 === 3 ? "gomol" : "goakord"];
+      if (n && n.length) return zaigrajVzorec([toni[0]], vrsta, Z, n, true);
+    }
     const nabor = vzorci[jeMel ? Z.vz : Z.vz === "moja" || Z.vz === "melA" ? (vrsta === "akord" ? "melA" : "melbas") : Z.vz === "hohner" && vrsta === "akord" ? "hohner" : "suha"];
     /* poltoni imajo še svoje posnetke z iste harmonike; ORIGINAL ostane nedotaknjen */
     if (polton && Z.vz === "moja" && Z.odziv !== -1 && nabor && nabor.length && vzorci.mojaS) return zaigrajVzorec(toni, vrsta, Z, [...vzorci.mojaS, ...nabor]);
@@ -603,6 +610,8 @@ function postavi(){
 function uporabiZamik(){
   for (const v of [...drzani.keys()]) spusti(v);
   poTipki.clear();
+  const basi = $("model").value === "Goter" ? BASI_GOTER : BASI;
+  for (const g of gumbi) if (!g.r) { g.imena = basi[g.oznaka]; g.toni = g.imena.map(basToni); }
   for (const g of gumbi) if (g.r) {
     const ima = g.r !== "S" || g.oznaka in tonS;
     g.el.style.display = ima ? "" : "none";
@@ -699,7 +708,7 @@ for (const [naslov, ali] of [["Moja frajtonarica", Z => Z.vz === "moja"]]) {
 }
 $("zvok").value = "mojaB";                              // privzeti zvok
 try { const k = localStorage.getItem("harmonika-zvok-10"); if (k in ZVOKI) $("zvok").value = k; } catch (e) {}
-const nabori = () => { const Z = ZVOKI[$("zvok").value]; return Z.vz ? Promise.all((Z.vz === "moja" ? ["moja", "mojaS", "mojspust", "melA", "melbas"] : Z.vz === "melA" ? ["melA", "melB", "melbas"] : ["suha", Z.vz, ...(Z.spust ? ["spust"] : [])]).map(naloziVzorce)).catch(() => {}) : Promise.resolve(); };
+const nabori = () => { const Z = ZVOKI[$("zvok").value]; return Z.vz ? Promise.all((Z.vz === "moja" ? ["moja", "mojaS", "gobas", "goakord", "gomol", "mojspust", "melA", "melbas"] : Z.vz === "melA" ? ["melA", "melB", "melbas"] : ["suha", Z.vz, ...(Z.spust ? ["spust"] : [])]).map(naloziVzorce)).catch(() => {}) : Promise.resolve(); };
 addEventListener("load", nabori);
 $("zvok").addEventListener("change", e => {
   try { localStorage.setItem("harmonika-zvok-10", e.target.value); } catch (x) {}
