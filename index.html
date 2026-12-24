@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frajton 404</title>
+<meta name="description" content="Frajton 404: virtualna frajtonarica za igranje v brskalniku, tudi v živo.">
+<style>
+html{color-scheme:light}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f3f1eb;color:#2b2620;font:15px/1.4 "Trebuchet MS","Segoe UI",sans-serif;
+  display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 14px 18px}
+.okvir{width:100%;overflow-x:auto;text-align:center}
+svg{width:min(100%,calc((100vh - 140px)*1.36));min-width:720px;height:auto;display:inline-block;-webkit-user-select:none;user-select:none}
+#desno,#mehg{transition:transform .28s ease-out}
+#desno{transform:translateX(0)}#mehg{transform-origin:430px 0;transform:scaleX(1)}
+.vlek #desno{transform:translateX(150px)}.vlek #mehg{transform:scaleX(2.5)}
+#mehg *{vector-effect:non-scaling-stroke}
+.gumb{cursor:pointer;touch-action:none}
+.gumb text{font:700 10.5px "Trebuchet MS","Segoe UI",sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
+.gumb.svetel text{fill:#241d17}
+.gumb.igra circle.k{fill:#1d6d9c}.vlek .gumb.igra circle.k{fill:#c03a22}.gumb.igra text{fill:#fff}
+.napisTS{pointer-events:none}
+#sponzorji{opacity:0;transition:opacity .16s}.vlek #sponzorji{opacity:1}
+#smer{border:0;border-radius:12px;background:#d9e6db;color:#1e5a3c;font:700 16px/1 inherit;font-family:inherit;padding:10px 18px;cursor:pointer;min-width:190px}
+.vlek #smer{background:#f3d9d1;color:#97301c}
+.nastavitve{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;align-items:center}
+label{display:flex;gap:7px;align-items:center;font-size:14px}
+select{font:inherit;padding:4px 6px;border:1px solid #a89f90;border-radius:6px;background:#fff;color:inherit}
+input[type=range]{width:100px;accent-color:#1e5a3c}
+.preklop{display:flex;gap:4px}.preklop button{font:inherit;font-size:14px;height:32px;padding:0 10px;border:1px solid #a89f90;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+.polton{font-size:14px;max-width:760px}.polton summary{cursor:pointer;font-weight:700;padding:6px;text-align:center}
+.polton p{margin:4px 0 10px;text-align:center}
+#barva{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 26px;padding:6px 0 10px;min-width:min(720px,92vw)}
+#barva label{display:grid;grid-template-columns:86px 1fr 28px}#barva input{width:100%}#barva output{text-align:right}
+#barva button{grid-column:1/-1;justify-self:center}
+#tabelaS{display:grid;grid-template-columns:auto auto auto;gap:6px 26px;justify-content:center;align-items:center}
+#izpisS{user-select:text;margin-top:12px!important;color:#5d554a}
+#tabelaS span{display:flex;gap:4px}#tabelaS .ime{min-width:58px}
+.polton button{font:inherit;min-width:28px;height:28px;padding:0 8px;border:1px solid #a89f90;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+.navodila{text-align:center;font-size:14px;max-width:1000px}.navodila p{margin:2px 0 8px}.navodila .glavno{font-size:16px;font-weight:700}
+.navodila ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center}.navodila li b{margin-right:4px}
+kbd{display:inline-block;font:700 13px/1 "Trebuchet MS","Segoe UI",sans-serif;padding:5px 7px;background:#fff;border:1px solid #a89f90;border-bottom-width:3px;border-radius:5px}
+.zivo{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;font-size:15px;min-height:40px}
+.zivo button{font:inherit;font-weight:700;padding:8px 14px;border:1px solid #a89f90;border-radius:8px;background:#fff;color:inherit;cursor:pointer}
+#zivoZacni{background:#b5341f;border-color:#8c2413;color:#fff}.rdece{color:#b5341f}
+#zivoNaslov{font:inherit;font-size:14px;width:min(420px,88vw);padding:7px 9px;border:1px solid #a89f90;border-radius:6px;background:#fff;color:inherit}
+#zivoZvok{position:fixed;inset:0;margin:auto;width:min(300px,86vw);height:84px;font:700 24px "Trebuchet MS","Segoe UI",sans-serif;border:0;border-radius:16px;background:#b5341f;color:#fff;cursor:pointer;box-shadow:0 12px 40px #0006;z-index:5}
+.gledam .navodila,.gledam .polton,.gledam .nastavitve label:not(:has(#glasMel,#glasBas,#napis)),.gledam .preklop{display:none}.gledam .gumb{cursor:default}
+.viri{font-size:14px;margin:0;color:#6b6256;text-align:center}.viri a{color:inherit}
+:focus-visible{outline:3px solid #1d6d9c;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#desno,#mehg{transition:none}}
+@media(max-width:760px){select{max-width:62vw}#barva{min-width:0;width:92vw}.nastavitve{max-width:94vw}}
+</style>
+</head>
+<body>
+<div class="okvir"><svg id="harmonika" viewBox="20 10 920 676" role="img" aria-label="Diatonična harmonika Frajton 404">
+  <defs>
+    <linearGradient id="les" x1="0" x2="1"><stop offset="0" stop-color="#b98458"/><stop offset=".45" stop-color="#d3a274"/><stop offset="1" stop-color="#b27c50"/></linearGradient>
+    <linearGradient id="les2" x1="0" x2="1"><stop offset="0" stop-color="#c8935f"/><stop offset="1" stop-color="#d9ab78"/></linearGradient>
+    <linearGradient id="crna" x1="0" x2="1"><stop offset="0" stop-color="#2c2f33"/><stop offset=".5" stop-color="#50555b"/><stop offset="1" stop-color="#25282b"/></linearGradient>
+    <linearGradient id="kovina" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f6f4"/><stop offset=".5" stop-color="#8d8f90"/><stop offset="1" stop-color="#dcdcda"/></linearGradient>
+    <linearGradient id="medenina" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dc9a"/><stop offset=".5" stop-color="#d9b45f"/><stop offset="1" stop-color="#b98d3a"/></linearGradient>
+    <radialGradient id="gt" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#777a7c"/><stop offset=".6" stop-color="#434648"/><stop offset="1" stop-color="#26282a"/></radialGradient>
+    <radialGradient id="gs" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#bdbab3"/></radialGradient>
+  </defs>
+  <g id="mehg"></g>
+  <g id="levo"></g>
+  <g id="desno"></g>
+</svg></div>
+<button id="smer" type="button"></button>
+<div class="nastavitve">
+  <label>Na gumbih <select id="napis"><option value="oznaka">oznake</option><option value="ton">toni</option><option value="tipka">tipke</option><option value="">nič</option></select></label>
+  <label>Model <select id="model"></select></label>
+  <label>Uglasitev <select id="uglasitev"></select></label>
+  <label>Zvok <select id="zvok"></select></label>
+  <span class="preklop"><button id="zvokNazaj" type="button" aria-label="Prejšnji zvok">◀</button><button id="zvokPredvajaj" type="button">Zaigraj</button><button id="zvokNaprej" type="button" aria-label="Naslednji zvok">▶</button></span>
+  <label>Melodija <input id="glasMel" type="range" min="0" max="1" step=".01" value=".7"></label>
+  <label>Basi <input id="glasBas" type="range" min="0" max="1" step=".01" value=".7"></label>
+</div>
+
+<div id="zivo" class="zivo"></div>
+<section class="navodila" aria-label="Navodila">
+  <p class="glavno"><kbd>Levi Shift</kbd> preklopi meh: en pritisk ven, naslednji noter</p>
+  <p>Če se tipke ne odzivajo, najprej klikni na harmoniko.</p>
+  <ul>
+    <li><b>Vrsta A</b> <kbd>&lt;</kbd> ali <kbd>1</kbd> <kbd>Y</kbd> <kbd>X</kbd> … <kbd>-</kbd> <kbd>Desni Shift</kbd></li>
+    <li><b>Vrsta B</b> <kbd>Caps Lock</kbd> <kbd>A</kbd> <kbd>S</kbd> … <kbd>Ž</kbd></li>
+    <li><b>Vrsta C</b> <kbd>Tab</kbd> ali <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> … <kbd>Đ</kbd></li>
+    <li><b>Vrsta S</b> <kbd id="prvaS">3</kbd> … <kbd>9</kbd></li>
+    <li><b>Basi</b> z miško ali prstom</li>
+  </ul>
+</section>
+<details class="polton" open>
+  <summary>Oblikuj zvok</summary>
+  <div id="barva">
+    <label>Tresenje <input id="tremolo" type="range" min="0" max="30" step="1" value="12"><output></output></label>
+    <label>Svetlost <input id="svetlost" type="range" min="1" max="10" step=".5" value="8"><output></output></label>
+    <label>Ostrina <input id="ostrina" type="range" min="-10" max="10" step="1" value="0"><output></output></label>
+    <label>Globok glas <input id="globina" type="range" min="0" max="10" step="1" value="0"><output></output></label>
+    <label>Odmev <input id="odmev" type="range" min="0" max="10" step="1" value="0"><output></output></label>
+    <label>Moč basa <input id="mocBasa" type="range" min="-10" max="10" step="1" value="0"><output></output></label>
+    <label>Klik gumbov <input id="klik" type="range" min="0" max="10" step="1" value="2"><output></output></label>
+    <label>Odzivnost <input id="odziv" type="range" min="0" max="10" step="1" value="8"><output></output></label>
+    <button id="barvaNazaj" type="button">Zvok na začetek</button>
+  </div>
+</details>
+<details class="polton" id="polton">
+  <summary>Nastavi tone vrste S za model <span id="modelIme"></span></summary>
+  <p>Klikaj − in +, dokler se ton ne ujema. Vsak klik je pol tona in ga takoj zaigra. Ton še enkrat slišiš s klikom na njegovo ime.</p>
+  <div id="tabelaS"></div>
+  <p id="izpisS"></p>
+</details>
+<p class="viri">Izdelal M.V. (1. DEMO VERZIJA)</p>
+<details class="viri"><summary>Viri zvokov</summary>Melodija: posnetki lastne frajtonarice. Basi in akordi: <a href="https://github.com/gilsag/Accordion-Tools">La Melodiosa 1.0</a>, Petri Pohjanmies, CC BY, prirejeno.</details>
+<script>
+"use strict";
+window.oddaj = () => {};                  // prenos v živo ga zamenja (v-zivo.js)
+/* ===== TONI C-F-B =====  gumb:["potisk = meh noter", "vlek = meh ven"]
+   C4 je srednji C. Slovenska imena: B = znižani H, Es, As, Des, Fis ... */
+/* Celotna zaporedja, da jih je mogoče zamikati. "prvi" = mesto, kjer se začne prvi gumb. */
+const ZAPOREDJA = {
+  A:{prvi:2, toni:"E2/H2 G2/D3 C3/F3 E3/G3 G3/H3 C4/D4 E4/F4 G4/A4 C5/H4 E5/D5 G5/F5 C6/A5 E6/H5 G6/D6 C7/F6 E7/A6 G7/H6 C8/D7"},
+  B:{prvi:2, toni:"F2/C3 A2/E3 C3/E3 F3/B3 A3/C4 C4/E4 F4/G4 A4/B4 C5/C5 F5/E5 A5/G5 C6/B5 F6/D6 A6/E6 C7/G6 F7/B6 A7/D7 C8/E7 F8/G7"},
+  C:{prvi:2, toni:"B2/F3 D3/A3 F3/A3 B3/Es4 D4/F4 F4/A4 B4/C5 D5/Es5 F5/F5 B5/A5 D6/C6 F6/Es6 B6/G6 D7/A6 F7/C7 B7/Es7 D8/G7 F8/A7"}
+};
+/* Vrsta S = poltoni, pri vsakem modelu drugačni. Zapis v uglasitvi C-F-B: gumb:["noter", "ven"]; prazno = ton še ni znan.
+   Gumb, ki ga model nima (npr. S000 pri Goterju), izpusti in ne bo narisan. Nov model dodaš tako, da kopiraš vrstico in spremeniš ime. */
+const MODELI = {
+  "Klavžar": {S000:["",""], S00:["",""], S0:["",""], S:["Es5","Cis5"], S1:["Fis5","Cis4"], S2:["",""], S3:["",""]},
+  "Goter":   {S00:["",""], S0:["",""], S:["Es5","Cis5"], S1:["Fis5","Cis4"], S2:["",""], S3:["",""]},
+  "Po meri": {S000:["",""], S00:["",""], S0:["",""], S:["Es5","Cis5"], S1:["Fis5","Cis4"], S2:["",""], S3:["",""]}
+};
+const OZNAKE = {
+  A:"A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11".split(" "),
+  B:"B0 B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B12".split(" "),
+  C:"C0 C1 C2 C3 C4 C5 C6 C7 C8 C9 C10 C11".split(" "),
+  S:"S000 S00 S0 S S1 S2 S3".split(" ")
+};
+/* Uglasitve: premik v poltonih glede na C-F-B in ali se poltoni pišejo z nižaji ali višaji */
+const UGLASITVE = {
+  "C-F-B":     {premik:0,  nizaji:true},
+  "B-Es-As":   {premik:-2, nizaji:true},
+  "Cis-Fis-H": {premik:1,  nizaji:false},
+  "A-D-G":     {premik:-3, nizaji:false}
+};
+/* Trajni zamik: spremeni 0 v -2 ... 2 */
+const zamik = {toni:{A:0,B:0,C:0,S:0}, tipke:{A:0,B:0,C:0,S:0}};
+/* Basi: "C" = bas, "c" = durov akord, "g7" = septakord */
+const BASI = {
+  1:["B","F"], 2:["b","f"], 3:["F","C"], 4:["f","c"], 5:["C","G"], 6:["c","g"],
+  7:["D","Es"], 8:["d","es"], 9:["A","B"], 10:["a","b"], 11:["E","F"]
+};
+/* Tipke za vrste A, B, C in S. Basi se igrajo z miško ali prstom. */
+const TIPKE = {
+  A:"IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight".split(" "),
+  B:"CapsLock KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash Enter".split(" "),
+  C:"Tab KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight".split(" "),
+  S:"Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus".split(" ")
+};
+const NAPISI = {IntlBackslash:"<",ShiftRight:"Shift",CapsLock:"Caps",KeyZ:"Y",KeyY:"Z",Comma:",",Period:".",Slash:"-",Semicolon:"Č",Quote:"Ć",Backslash:"Ž",Enter:"↵",BracketLeft:"Š",BracketRight:"Đ",Minus:"'"};
+/* ========================== */
+
+const $ = id => document.getElementById(id);
+const napisTipke = c => c ? NAPISI[c] || c.replace(/^(Key|Digit)/,"") : "";
+const POLTON = {C:0,D:2,E:4,F:5,G:7,A:9,H:11,B:10,Es:3,As:8};
+function razred(ime){
+  if (ime in POLTON) return POLTON[ime];
+  const o = POLTON[ime[0]];
+  if (o === undefined || !/^.(is|es)$/.test(ime)) throw new Error("Neznan ton: " + ime);
+  return ime.endsWith("is") ? o + 1 : o - 1;
+}
+const midi = s => { const m = /^([A-Za-z]+)(\d)$/.exec(s); return razred(m[1]) + 12 * (+m[2] + 1); };
+const vObseg = (m, od) => od + (((m - od) % 12) + 12) % 12;
+const dur = () => UGLASITVE[$("uglasitev").value];
+const IMENA_B = ["C","Des","D","Es","E","F","Ges","G","As","A","B","H"], IMENA_K = ["C","Cis","D","Dis","E","F","Fis","G","Gis","A","Ais","H"];
+function imeVDuru(ime, mel){               // zapisano ime (C-F-B) -> ime v izbrani uglasitvi
+  const d = dur(); if (!ime || !d.premik) return ime;
+  const N = d.nizaji ? IMENA_B : IMENA_K;
+  if (mel) { const m = midi(ime) + d.premik; return N[m % 12] + (Math.floor(m / 12) - 1); }
+  const n = N[(razred(ime[0].toUpperCase() + ime.slice(1)) + d.premik + 12) % 12];
+  return ime[0] === ime[0].toLowerCase() ? n.toLowerCase() : n;
+}
+function basToni(s){
+  const sedem = s.endsWith("7"), ime = s.replace("7",""), n = ime[0].toUpperCase() + ime.slice(1), t = razred(n);
+  if (ime === n) { const b = vObseg(t, 36); return [b, b + 12]; }
+  return (sedem ? [0,4,7,10] : [0,4,7]).map(k => vObseg(t + k, 53));
+}
+
+/* ---------- Zvok ---------- */
+/* Zvoki melodije. val = moč alikvotov (prvi je osnovni ton), rez = svetlost v Hz, napad = sekunde,
+   glasovi = [razglasitev glede na tremolo, premik v poltonih, moč], vibrato = centi, raz = naključna razglašenost v centih */
+const TRI = [[-1,0,1],[0,0,1],[1,0,1]];
+const ZVOKI = {
+  /* vz = posnetki prave harmonike; tu glasovi pomenijo isto, val in napad pa nista potrebna */
+  /* posnetki tvoje harmonike; tresenje je že v njih */
+  /* odziv: -1 = posnetek od začetka, nedotaknjen; 0-10 = kot drsnik Odzivnost; brez vrednosti = velja drsnik */
+  moja:{ime:"Moja frajtonarica ORIGINAL", odziv:-1, moc:1.1, rez:18000, vz:"moja", spust:1, spustVz:"mojspust", bas:[4800,1.2], glasovi:[[0,0,1]]},
+  mojaA:{ime:"Original, malo hitrejša", odziv:1, moc:1.1, rez:18000, vz:"moja", spust:1, spustVz:"mojspust", bas:[4800,1.2], glasovi:[[0,0,1]]},
+  mojaB:{ime:"Original, hitra", odziv:4, moc:1.1, rez:18000, vz:"moja", spust:1, spustVz:"mojspust", bas:[4800,1.2], glasovi:[[0,0,1]]},
+  mojaC:{ime:"Original, zelo hitra", odziv:8, moc:1.1, rez:18000, vz:"moja", spust:1, spustVz:"mojspust", bas:[4800,1.2], glasovi:[[0,0,1]]},
+  m2:{ime:"M2 Svetla, poskočna", moc:0.86, rez:18000, vz:"moja", spust:1, spustVz:"mojspust", bas:[5000,1.1], glasovi:[[0,0,1]], eq:[["peaking",2600,4,.7],["highshelf",6000,3]]},
+  m3:{ime:"M3 Topla, lesena", moc:0.88, rez:12000, vz:"moja", spust:1, spustVz:"mojspust", bas:[2800,1.2], glasovi:[[0,0,1]], eq:[["peaking",420,3,.8],["highshelf",3500,-5]]},
+  m4:{ime:"M4 Polna, z globokim glasom", moc:1.01, rez:16000, vz:"moja", spust:1, spustVz:"mojspust", bas:[4500,1.3], glasovi:[[0,0,1],[0,-12,.45]]},
+  m5:{ime:"M5 Koncertna, nizko in visoko", moc:1.01, rez:18000, vz:"moja", spust:1, spustVz:"mojspust", bas:[4800,1.2], glasovi:[[0,0,1],[0,-12,.3],[0,12,.2]]},
+  m6:{ime:"M6 Veselica, močno tresenje", moc:0.89, rez:18000, vz:"moja", spust:1, spustVz:"mojspust", bas:[5000,1.3], glasovi:[[0,0,1],[.9,0,.75]], eq:[["peaking",2300,3,.8]]},
+  m7:{ime:"M7 Dve harmoniki hkrati", moc:1.03, rez:17000, vz:"moja", spust:1, spustVz:"mojspust", bas:[4800,1.3], glasovi:[[0,0,1],[-.35,0,.9],[.45,0,.9]]},
+  m8:{ime:"M8 Za oder, reže skozi", moc:0.76, rez:18000, vz:"moja", spust:1, spustVz:"mojspust", bas:[5000,1.1], glasovi:[[0,0,1]], eq:[["peaking",1900,6,.8],["lowshelf",320,-4]]},
+  m9:{ime:"M9 Stara, gostilniška", moc:0.74, rez:4800, vz:"moja", spust:1, spustVz:"mojspust", bas:[2600,1], glasovi:[[0,0,1],[1.2,0,.4]], eq:[["peaking",1050,5,1]]},
+  m10:{ime:"M10 Valček, nežna", moc:0.94, rez:7500, vz:"moja", spust:1, spustVz:"mojspust", bas:[2200,.9], glasovi:[[0,0,1]], eq:[["highshelf",2600,-7],["peaking",600,2,.8]]},
+  /* narodnozabavni; bas = [svetlost v Hz, moč] */
+  slo: {ime:"★ Slovenska, široko glašena", nz:true, moc:.95, rez:16000, vz:"melA", bas:[4800,1.25], glasovi:[[-1.7,0,.95],[0,0,1,"B"],[1.7,0,.95]], eq:[["peaking",2300,4,.7],["peaking",420,2,.9]]},
+  nz1: {ime:"N1 Klasična", nz:true, moc:0.88, rez:15000, vz:"melA", bas:[4000,1], glasovi:[[-1,0,.9],[0,0,1,"B"],[1,0,.9]], eq:[["peaking",1700,3,.8],["peaking",380,2,.9]]},
+  nz2: {ime:"N2 Poskočna, svetla", nz:true, moc:0.96, rez:16000, vz:"melA", bas:[4500,.95], glasovi:[[-.7,0,.9],[0,0,1,"B"],[1,0,.9]], eq:[["peaking",2400,5,.8],["lowshelf",250,-3]]},
+  nz3: {ime:"N3 Polka, čvrsta", nz:true, moc:0.94, rez:15000, vz:"melA", bas:[4500,1.15], glasovi:[[-.4,0,1],[0,0,1,"B"],[.5,0,1]], eq:[["peaking",1500,4,.9]]},
+  nz4: {ime:"N4 Valček, nežna", nz:true, moc:0.98, rez:9000, vz:"melA", bas:[2200,.9], glasovi:[[-.9,0,.9],[0,0,1,"B"],[.9,0,.9]], eq:[["highshelf",3000,-5],["peaking",500,2,.8]]},
+  nz5: {ime:"N5 Veselica, široka in glasna", nz:true, moc:0.97, rez:16000, vz:"melA", bas:[5000,1.15], glasovi:[[-1.4,0,1],[0,0,.9,"B"],[1.5,0,1]], eq:[["peaking",2800,6,.8]]},
+  nz6: {ime:"N6 Planinska, topla", nz:true, moc:0.83, rez:10000, vz:"melA", bas:[2500,1.05], glasovi:[[-1,0,.9],[0,0,1,"B"],[1,0,.9],[0,-12,.35,"B"]], eq:[["peaking",420,4,.8],["highshelf",4000,-4]]},
+  nz7: {ime:"N7 Gostilniška, stara", nz:true, moc:0.83, rez:8000, vz:"melA", bas:[3000,1], glasovi:[[-1.7,0,1],[0,0,.9,"B"],[1.3,0,1]], eq:[["peaking",1100,5,1]]},
+  nz8: {ime:"N8 Ansambel, reže skozi", nz:true, moc:1.04, rez:16000, vz:"melA", bas:[5000,1], glasovi:[[-.9,0,.9],[0,0,1,"B"],[1.1,0,.9],[0,12,.22]], eq:[["peaking",3200,5,.8],["lowshelf",300,-4]]},
+  nz9: {ime:"N9 Mogočna, z močnimi basi", nz:true, moc:1.0, rez:14000, vz:"melA", bas:[4500,1.35], glasovi:[[-1,0,.85],[0,0,1,"B"],[1,0,.85],[0,-12,.5]], eq:[["peaking",1700,3,.8]]},
+  nz10: {ime:"N10 Čista, dvoglasna", nz:true, moc:0.94, rez:15000, vz:"melA", bas:[4000,1], glasovi:[[-.5,0,1],[.5,0,1,"B"]], eq:[["peaking",1700,4,.8]]},
+  /* vz "melA"/"melB" = suhi posamezni jezički (dva različna posnetka); 4. vrednost glasu "B" vzame drugega */
+  suha3: {ime:"1 Triglasna", moc:1.1, rez:14000, vz:"melA", glasovi:[[-1,0,.9],[0,0,1,"B"],[1,0,.9]]},
+  suha3p:{ime:"2 Polna, z globokim glasom", moc:1.05, rez:12000, vz:"melA", glasovi:[[-1,0,.85],[0,0,1,"B"],[1,0,.85],[0,-12,.45,"B"]]},
+  suha3s:{ime:"3 Prodorna", moc:.95, rez:16000, vz:"melA", glasovi:[[-1,0,.9],[0,0,1,"B"],[1,0,.9]], eq:[["peaking",2600,6,.8]]},
+  suha2: {ime:"4 Dvoglasna", moc:1.1, rez:14000, vz:"melA", glasovi:[[0,0,1],[1,0,1,"B"]]},
+  suha1: {ime:"5 En sam glas", moc:1.1, rez:14000, vz:"melA", glasovi:[[0,0,1]]},
+  suhaN: {ime:"6 Narodnozabavna", moc:.82, rez:15000, vz:"melA", glasovi:[[-.8,0,.9],[0,0,1,"B"],[1.2,0,.9]], eq:[["peaking",1700,4,.8],["peaking",380,2.5,.9]]},
+  suhaL: {ime:"7 Lesena, topla", moc:.74, rez:9000, vz:"melA", glasovi:[[-.7,0,.9],[0,0,1,"B"],[.7,0,.9]], eq:[["peaking",430,4,.8],["highshelf",3800,-5]]},
+  suhaK: {ime:"8 Koncertna, z visokim in nizkim glasom", moc:1.1, rez:15000, vz:"melA", glasovi:[[-1,0,.8],[0,0,1,"B"],[1,0,.8],[0,-12,.3,"B"],[0,12,.18]]},
+  suhaD: {ime:"9 Domača, nosljava", moc:.9, rez:11000, vz:"melA", glasovi:[[0,0,1],[1.1,0,.95,"B"]], eq:[["peaking",1100,6,1]]},
+  /* eq = [vrsta filtra, Hz, dB, širina]; helikon = močnejši, bolj brneči basi */
+  frajton1:{ime:"Frajton 1 – triglasna", moc:1.1, rez:9000, vz:"hohner", spust:.3, helikon:true, glasovi:[[-1,0,.9],[0,0,1],[1,0,.9]], eq:[["peaking",480,3,.8]]},
+  frajton2:{ime:"Frajton 2 – polna, lesena", moc:1.0, rez:7000, vz:"hohner", spust:.3, helikon:true, glasovi:[[-.8,0,1],[.8,0,1],[0,-12,.4]], eq:[["peaking",420,5,.8],["highshelf",3500,-3]]},
+  frajton3:{ime:"Frajton 3 – svetla, prodorna", moc:.95, rez:13000, vz:"hohner", spust:.3, helikon:true, glasovi:[[-1,0,.9],[0,0,1],[1,0,.9]], eq:[["peaking",2800,6,.9],["lowshelf",300,-2]]},
+  frajton4:{ime:"Frajton 4 – široko tresenje", moc:1.1, rez:9000, vz:"hohner", spust:.3, helikon:true, glasovi:[[-1.5,0,1],[0,0,.8],[1.7,0,1]], eq:[["peaking",900,3,.7]]},
+  hohner4: {ime:"Hohner, polna",     moc:1.1, rez:9000, vz:"hohner", spust:.3, glasovi:[[-.6,0,1],[.6,0,1]]},
+  hohner:  {ime:"Hohner, kot posneta",moc:1.1, rez:12000, vz:"hohner", spust:.3, glasovi:[[0,0,1]]},
+  prava:   {ime:"Prava, triglasna",  moc:1.1, rez:7500, vz:"suha", glasovi:[[-1,0,.85],[0,0,1],[1,0,.85]]},
+  pravabas:{ime:"Prava, z globokim glasom", moc:1.1, rez:6500, vz:"suha", glasovi:[[0,-12,.75],[-.5,0,1],[.8,0,.9]]},
+  frajtonarica:{ime:"Umetna frajtonarica", moc:.22, rez:5200, napad:.014, glasovi:TRI, val:[1,.72,.62,.42,.36,.27,.2,.17,.12,.1,.07,.05,.04,.03]},
+  mehka:   {ime:"Mehka",            moc:.2, rez:2300, napad:.035, glasovi:TRI, val:[1,.5,.28,.14,.08,.04,.02]},
+  ostra:   {ime:"Ostra",            moc:.27, rez:9500, napad:.007, glasovi:TRI, val:[.7,.75,1,.8,.85,.6,.6,.45,.42,.3,.28,.2,.18,.13,.1,.08,.06,.05]},
+  oktavna: {ime:"Globoka z oktavo", moc:.22, rez:4600, napad:.018, glasovi:[[0,-12,.9],...TRI], val:[1,.72,.62,.42,.36,.27,.2,.17,.12,.1,.07,.05]},
+  stara:   {ime:"Stara, razglašena",moc:.22, rez:3800, napad:.022, raz:5, glasovi:[[-1.6,0,1],[0,0,1],[1.9,0,.9]], val:[.8,1,.5,.7,.3,.4,.18,.22,.1,.1]},
+  orglice: {ime:"Ustna harmonika",  moc:.22, rez:6500, napad:.03, vibrato:9, glasovi:[[0,0,1],[.5,0,.6]], val:[.6,1,.75,.3,.42,.2,.24,.12,.1,.06]},
+  klarinet:{ime:"Klarinet",         moc:.18, rez:3600, napad:.04, vibrato:4, glasovi:[[0,0,1]], val:[1,.04,.62,.05,.4,.05,.2,.04,.1,.02,.05]},
+  orgle:   {ime:"Orgle",            moc:.15, rez:7000, napad:.01, glasovi:[[0,0,1],[0,-12,.6],[0,12,.35]], val:[1,.7,.45,.5,.05,.25,0,.3]}
+};
+let ctx, mel, bas, valMel, valBas, fOst, fSvet, fBas, gOdmev;
+function pripraviZvok(){
+  if (ctx) { if (ctx.state !== "running") ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint:"interactive"});
+  const izhod = ctx.createDynamicsCompressor();
+  izhod.threshold.value = -14; izhod.ratio.value = 4; izhod.attack.value = .01; izhod.release.value = .25;
+  izhod.connect(ctx.destination);
+  // kratek umeten prostor
+  const n = Math.floor(ctx.sampleRate * .4), odziv = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let k = 0; k < 2; k++) { const d = odziv.getChannelData(k);
+    for (let i = 0; i < n; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/n, 4); }
+  const prostor = ctx.createConvolver(), mera = ctx.createGain();
+  prostor.buffer = odziv; gOdmev = mera; prostor.connect(mera).connect(izhod);
+  mel = ctx.createGain(); bas = ctx.createGain();
+  fOst = ctx.createBiquadFilter(); fOst.type = "peaking"; fOst.frequency.value = 2600; fOst.Q.value = .8;
+  fSvet = ctx.createBiquadFilter(); fSvet.type = "lowpass"; fSvet.Q.value = .5;
+  fBas = ctx.createBiquadFilter(); fBas.type = "lowshelf"; fBas.frequency.value = 160;
+  mel.connect(fOst).connect(fSvet); bas.connect(fBas);
+  for (const g of [fSvet, fBas]) { g.connect(izhod); g.connect(prostor); }
+  const val = a => ctx.createPeriodicWave(new Float32Array(a.length), new Float32Array(a));
+  valMel = {};
+  for (const k in ZVOKI) if (ZVOKI[k].val) valMel[k] = val([0, ...ZVOKI[k].val]);
+  valBas = val([0,1,.85,.6,.45,.28,.2,.12,.08,.05]);
+  nastaviGlasnost(); nastaviBarvo();
+}
+function nastaviBarvo(){
+  for (const o of document.querySelectorAll("#barva output")) o.textContent = o.previousElementSibling.value;
+  if (!ctx) return;
+  const v = id => +$(id).value, t = ctx.currentTime;
+  fOst.gain.setTargetAtTime(v("ostrina"), t, .02);
+  fSvet.frequency.setTargetAtTime(700 * Math.pow(2, v("svetlost") * .46), t, .02);     // 1 = 960 Hz, 10 = 17 kHz
+  fBas.gain.setTargetAtTime(v("mocBasa"), t, .02);
+  gOdmev.gain.setTargetAtTime(v("odmev") * .04, t, .02);
+}
+/* dodaten glas oktavo nižje, po drsniku "Globok glas" */
+const zGlobokim = glasovi => +$("globina").value ? [...glasovi, [0, -12, +$("globina").value / 10]] : glasovi;
+function nastaviGlasnost(){
+  if (!ctx) return;
+  mel.gain.value = Math.pow($("glasMel").value, 2) * .5;
+  bas.gain.value = Math.pow($("glasBas").value, 2) * .75;
+}
+/* objavljena različica ima samo lastne zvoke; "frajtonarica" je rezerva, dokler se posnetki nalagajo */
+for (const k in ZVOKI) if (ZVOKI[k].vz !== "moja" && k !== "frajtonarica") delete ZVOKI[k];
+/* ---------- Posnetki ---------- */
+const vzorci = {};                       // nabor -> [{m, buf, od, do}]
+/* kje v posnetku ton doseže 5, 10, 20 ... 95 % polne moči; po tem drsnik "Odzivnost" preskoči počasen začetek */
+function zacetki(buf){
+  const d = buf.getChannelData(0), sr = buf.sampleRate, k = Math.floor(sr * .002), N = Math.min(150, Math.floor(d.length / k)), e = [];
+  for (let i = 0; i < N; i++) { let v = 0; for (let j = i * k; j < (i + 1) * k; j++) v += d[j] * d[j]; e.push(Math.sqrt(v / k)); }
+  for (let i = N - 2; i >= 0; i--) e[i] = e[i] * .4 + e[i + 1] * .6;                     // zgladi
+  const vrh = [...e].sort((a, b) => a - b)[Math.floor(N * .7)];
+  return [.05, .1, .2, .3, .4, .5, .6, .7, .8, .88, .95].map(p => Math.max(0, e.findIndex(v => v >= vrh * p) * .002 - .002));
+}
+async function naloziVzorce(ime){
+  if (vzorci[ime]) return;
+  vzorci[ime] = [];
+  naloziVzorce.podatki = await (naloziVzorce.prenos = naloziVzorce.prenos || fetch("vzorci.json").then(r => r.json()));
+  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, od = new O(1, 44100, 44100);
+  const seznam = await Promise.all(Object.entries(naloziVzorce.podatki[ime]).map(async ([m, [a, b, d, c]]) => {
+    const niz = atob(d), z = new Uint8Array(niz.length);
+    for (let i = 0; i < z.length; i++) z[i] = niz.charCodeAt(i);
+    const buf = await new Promise((da, ne) => od.decodeAudioData(z.buffer, da, ne));
+    return {m:+m, buf, od:a + .03, do:b + .03, c:c || 0, zac:zacetki(buf)};
+  }));
+  vzorci[ime] = seznam.sort((x, y) => x.m - y.m);
+}
+function vir(nabor, m, centi, zanka = true){
+  const v = nabor.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a), o = ctx.createBufferSource();
+  o.buffer = v.buf; o.loop = zanka; if (zanka) { o.loopStart = v.od; o.loopEnd = v.do; }
+  o.playbackRate.value = Math.pow(2, (m - v.m + (centi - v.c) / 100) / 12);
+  o.zac = v.zac;
+  return o;
+}
+let sum = null;
+function klik(jakost){                    // kratek lesen klik ob pritisku in spustu gumba
+  const v = +$("klik").value * jakost; if (!v) return;
+  if (!sum) { sum = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .02), ctx.sampleRate); const d = sum.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * .003)); }
+  const o = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.buffer = sum; o.playbackRate.value = .85 + Math.random() * .3; f.type = "bandpass"; f.frequency.value = 1500; f.Q.value = .9; g.gain.value = v * .035;
+  o.connect(f).connect(g).connect(mel); o.onended = () => g.disconnect(); o.start();
+}
+/* Glasnost se mora spreminjati gladko in malo vnaprej (6 ms), sicer se na slušalkah slišijo poki. */
+const VNAPREJ = .006;
+function zaigrajVzorec(toni, vrsta, Z, nabor){
+  const t = ctx.currentTime + VNAPREJ, ov = ctx.createGain(), f = ctx.createBiquadFilter(), osc = [], jeMel = vrsta === "mel";
+  const tr = +$("tremolo").value, moja = Z.vz === "moja", suhi = Z.vz === "melA" || moja;
+  if (suhi && vrsta === "bas") toni = [toni[0]];          // posnetek basa že vsebuje oktavo
+  f.type = "lowpass"; f.frequency.value = jeMel ? Z.rez : vrsta === "bas" ? (suhi ? (Z.bas ? Z.bas[0] : 4000) : Z.helikon ? 2600 : 1500) : suhi ? 6000 : 3200;
+  const odz = Z.odziv === undefined ? +$("odziv").value : Z.odziv, izvirno = odz < 0;
+  const moc = jeMel ? Z.moc : vrsta === "bas" ? (suhi ? 1.9 * (Z.bas ? Z.bas[1] : 1) : Z.helikon ? 2.5 : 2.2) : .8;
+  ov.gain.value = 0; ov.gain.setValueAtTime(0, t); ov.gain.linearRampToValueAtTime(moc, t + .008);
+  let konec = f;
+  if (jeMel && Z.eq) for (const [tip, hz, db, q] of Z.eq) {
+    const e = ctx.createBiquadFilter(); e.type = tip; e.frequency.value = hz; e.gain.value = db; if (q) e.Q.value = q;
+    konec.connect(e); konec = e;
+  }
+  konec.connect(ov).connect(jeMel ? mel : bas);
+  if (jeMel && suhi && !moja) klik(1);
+  const obrat = suhi && smer() === 1;                    // vlek in potisk imata vsak svoj posneti jeziček
+  let glasovi = jeMel ? Z.glasovi : vrsta === "akord" ? [[0,0,1],[5,0,.8]] : [[0,0,1]];
+  if (jeMel && !tr) { glasovi = glasovi.filter(g => g[1] || !g[0] || glasovi.length === 1); if (!glasovi.length) glasovi = [[0,0,1]]; }
+  if (jeMel) glasovi = zGlobokim(glasovi);
+  const vsota = Math.sqrt(glasovi.reduce((v, g) => v + g[2] * g[2], 0));
+  for (const m of toni) glasovi.forEach(([c, premik, jakost, d], i) => {
+    const drugi = !!d !== obrat, razpon = suhi ? Math.max(.55, Math.min(1.5, Math.pow(2, (69 - m) / 24))) : 1;   // visoki toni tresejo z manj centi, kot v pravi
+    const o = vir(jeMel && suhi && !moja && drugi && vzorci.melB && vzorci.melB.length ? vzorci.melB : nabor, m + premik, jeMel ? c * tr * razpon : c), g = ctx.createGain();
+    g.gain.value = jakost / vsota;
+    o.connect(g).connect(f);
+    o.start(t, (izvirno ? 0 : o.zac[odz]) + i * .013); osc.push(o);   // majhen odmik, da glasovi niso povsem sočasni
+  });
+  return () => {
+    const k = Math.max(ctx.currentTime + VNAPREJ, t + .009);
+    ov.gain.setTargetAtTime(0, k, moja && jeMel ? (izvirno ? .014 : .02) : .025);
+    if (jeMel && suhi && !moja) klik(.6);
+    const sp = vzorci[Z.spustVz || "spust"];
+    const jakSp = Z.spust * (moja && !izvirno ? +$("klik").value / 14 : 1);      // drsnik "Klik gumbov"; ORIGINAL ostane nedotaknjen
+    if (jeMel && jakSp && sp && sp.length) for (const m of toni) {   // jeziček se umiri, gumb klikne
+      const o = vir(sp, m, 0, false), g = ctx.createGain();
+      g.gain.value = 0; g.gain.setValueAtTime(0, k); g.gain.linearRampToValueAtTime(Z.moc * jakSp, k + .01); g.gain.setTargetAtTime(0, k + (izvirno ? .12 : moja ? .05 : .03), izvirno ? .035 : .03);   // samo kratek klik, brez repa
+      const mehko = ctx.createBiquadFilter(); mehko.type = "lowpass"; mehko.frequency.value = moja && !izvirno ? 3500 : 20000;
+      o.connect(mehko).connect(g).connect(mel); o.start(k, izvirno ? 0 : o.zac[1]); o.stop(k + .25);
+      o.onended = () => g.disconnect();
+    }
+    for (const o of osc) o.stop(k + .22);
+    osc[0].onended = () => ov.disconnect();
+  };
+}
+
+/* Zaigra seznam tonov; vrne funkcijo za ustavitev. */
+function zaigraj(toni, vrsta){
+  const jeMel = vrsta === "mel", kljuc = $("zvok").value, Z = ZVOKI[kljuc];
+  if (Z.vz) {                              // basi vedno iz čistega nabora
+    const nabor = vzorci[jeMel ? Z.vz : Z.vz === "moja" || Z.vz === "melA" ? (vrsta === "akord" ? "melA" : "melbas") : Z.vz === "hohner" && vrsta === "akord" ? "hohner" : "suha"];
+    if (nabor && nabor.length) return zaigrajVzorec(toni, vrsta, Z, nabor);
+    return zaigrajUmetno(toni, vrsta, "frajtonarica");      // dokler se posnetki še nalagajo
+  }
+  return zaigrajUmetno(toni, vrsta, kljuc);
+}
+function zaigrajUmetno(toni, vrsta, kljuc){
+  const t = ctx.currentTime, ov = ctx.createGain(), f = ctx.createBiquadFilter(), osc = [];
+  const jeMel = vrsta === "mel", Z = ZVOKI[kljuc], tr = +$("tremolo").value;
+  f.type = "lowpass";
+  f.frequency.value = jeMel ? Z.rez : vrsta === "bas" ? 1100 : 2400;
+  const napad = jeMel ? Z.napad : vrsta === "bas" ? .025 : .014;
+  const moc = jeMel ? Z.moc : vrsta === "bas" ? .5 : .13;
+  ov.gain.setValueAtTime(0, t);
+  ov.gain.linearRampToValueAtTime(moc, t + napad);
+  ov.gain.setTargetAtTime(moc * .85, t + napad, .15);
+  f.connect(ov).connect(jeMel ? mel : bas);
+  let vib = null;
+  if (jeMel && Z.vibrato) {
+    const lfo = ctx.createOscillator(); vib = ctx.createGain();
+    lfo.frequency.value = 5.4; vib.gain.setValueAtTime(0, t + .15); vib.gain.linearRampToValueAtTime(Z.vibrato, t + .5);
+    lfo.connect(vib); lfo.start(t); osc.push(lfo);
+  }
+  let glasovi = jeMel ? Z.glasovi : vrsta === "akord" ? [[0,0,1],[5,0,1]] : [[0,0,1]];
+  if (jeMel && !tr) glasovi = glasovi.filter(g => !g[0]);          // brez tremola ostanejo samo čisti glasovi
+  if (jeMel) glasovi = zGlobokim(glasovi);
+  const vsota = Math.sqrt(glasovi.reduce((v, g) => v + g[2] * g[2], 0));
+  for (const m of toni) for (const [c, premik, jakost] of glasovi) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.setPeriodicWave(jeMel ? valMel[kljuc] : valBas);
+    o.frequency.value = 440 * Math.pow(2, (m + premik - 69) / 12);
+    o.detune.value = (jeMel ? c * tr : c) + (jeMel && Z.raz ? (Math.random() * 2 - 1) * Z.raz : 0);
+    if (vib) vib.connect(o.detune);
+    g.gain.value = jakost / vsota;
+    o.connect(g).connect(f); o.start(t); osc.push(o);
+  }
+  return () => {
+    const k = ctx.currentTime;
+    ov.gain.cancelScheduledValues(k);
+    ov.gain.setTargetAtTime(0, k, .022);
+    for (const o of osc) o.stop(k + .2);
+    osc[0].onended = () => ov.disconnect();
+  };
+}
+
+for (const k in UGLASITVE) $("uglasitev").add(new Option(k, k));
+try { const k = localStorage.getItem("harmonika-uglasitev"); if (k in UGLASITVE) $("uglasitev").value = k; } catch (e) {}
+
+/* ---------- Risba ---------- */
+const NS = "http://www.w3.org/2000/svg";
+function r(stars, ime, lastnosti, besedilo){
+  const e = document.createElementNS(NS, ime);
+  for (const k in lastnosti) e.setAttribute(k, lastnosti[k]);
+  if (besedilo !== undefined) e.textContent = besedilo;
+  stars.append(e); return e;
+}
+function letnice(g, x, y, w, h, n, seme){      // risba lesa
+  for (let i = 1; i < n; i++) {
+    const X = x + w * i / n, a = Math.sin(i * 2.3 + seme) * w / n * .7;
+    r(g, "path", {d:`M${X} ${y} C${X+a} ${y+h*.3} ${X-a} ${y+h*.6} ${X+a*.4} ${y+h}`, fill:"none", stroke:"#6e4325", "stroke-opacity":.13 + .1 * Math.abs(Math.sin(i*1.7)), "stroke-width":1.2});
+  }
+}
+function les(g, x, y, w, h, polnilo, n, rx = 4){
+  r(g, "rect", {x, y, width:w, height:h, rx, fill:`url(#${polnilo})`, stroke:"#5d3a22", "stroke-width":1.5});
+  letnice(g, x, y + 2, w, h - 4, n, x);
+}
+function izrezi(g, x, y1, y2, barva){          // okrasni niz listkov
+  for (let y = y1; y <= y2; y += 26) {
+    r(g, "path", {d:`M${x} ${y-10} Q${x+9} ${y} ${x} ${y+10} Q${x-9} ${y} ${x} ${y-10}Z`, fill:barva});
+    for (const s of [-1, 1]) r(g, "circle", {cx:x + s*11, cy:y + 13, r:2.2, fill:barva});
+  }
+}
+function vogal(g, x, y, sx, sy){
+  r(g, "path", {d:`M${x} ${y} h${46*sx} v${14*sy} q${-4*sx} ${14*sy} ${-20*sx} ${14*sy} q${-10*sx} 0 ${-12*sx} ${12*sy} h${-14*sx}Z`, fill:"#2b2d2f"});
+}
+function lijak(g, x, y){
+  r(g, "circle", {cx:x, cy:y, r:26, fill:"url(#kovina)", stroke:"#55585a"});
+  r(g, "circle", {cx:x, cy:y, r:19, fill:"#8f9293"});
+  r(g, "circle", {cx:x, cy:y, r:12, fill:"#17191a"});
+}
+function narisi(){
+  const m = $("mehg"), l = $("levo"), d = $("desno");
+  // meh: x 430-530, pri vleku se raztegne
+  r(m, "rect", {x:430, y:36, width:100, height:624, fill:"#141516"});
+  for (let i = 0; i < 12; i++) {
+    const x = 430 + i * 100 / 12, w = 100 / 12;
+    r(m, "rect", {x, y:36, width:w * .5, height:624, fill:"#303335"});
+    for (const y of [28, 646]) r(m, "rect", {x:x + w*.12, y, width:w * .7, height:22, fill:"url(#kovina)", stroke:"#666", "stroke-width":.6});
+  }
+  // melodijska stran
+  r(l, "path", {d:"M52 122 Q44 96 66 98 Q92 112 120 88 Q160 66 206 66 V628 Q160 626 120 594 Q92 566 66 582 Q44 584 52 556Z", fill:"url(#les)", stroke:"#5d3a22", "stroke-width":1.5});
+  les(l, 52, 122, 146, 434, "les2", 9, 3);
+  for (const y of [44, 632]) r(l, "rect", {x:232, y, width:20, height:18, rx:3, fill:"url(#kovina)", stroke:"#666"});
+  r(l, "rect", {x:206, y:58, width:68, height:578, rx:6, fill:"url(#crna)", stroke:"#17191a"});
+  izrezi(l, 240, 84, 616, "#d8b185");
+  les(l, 278, 24, 102, 648, "les", 9);
+  vogal(l, 278, 24, 1, 1); vogal(l, 278, 672, 1, -1);
+  les(l, 380, 24, 50, 648, "les2", 4);
+  izrezi(l, 405, 60, 640, "#4a2d1b");
+  // napis, vžgan v les (črke so narisane kot krivulje, zato je povsod enak)
+  const np = r(l, "g", {transform:"translate(329 348) rotate(-90)", class:"napisTS"});
+  const TEMNA = "#2b170c", ZLATA = "#f3cf8b";
+  const vzgi = (d, x, y) => { r(np, "path", {d, transform:`translate(${x+.9} ${y+1.3})`, fill:ZLATA, "fill-opacity":.75}); r(np, "path", {d, transform:`translate(${x} ${y})`, fill:TEMNA}); };
+  vzgi("M-136.2 24.9Q-145 24.9 -151.4 22.2Q-157.9 19.5 -161.5 14.8Q-165 10 -165 4Q-165 -1 -163.2 -5Q-161.5 -9.1 -158.6 -11.8Q-155.7 -14.5 -152.2 -15.4Q-151.6 -15.4 -151.6 -15Q-151.6 -14.6 -152 -14.3Q-156.2 -11.9 -158.4 -7.2Q-160.5 -2.6 -160.5 3Q-160.5 9.1 -157.4 13.6Q-154.2 18 -148.7 20.3Q-143.1 22.7 -136.2 22.7Q-130.2 22.7 -124.9 20.6Q-119.5 18.5 -115 14.8Q-110.4 11.1 -106.8 6.5Q-103.2 1.8 -100.7 -3.3Q-100.2 -4.5 -99.6 -5.6Q-99 -6.7 -98.5 -7.8Q-100.4 -7.9 -102 -8Q-103.5 -8 -104.1 -8Q-106.2 -8 -108.6 -7.8Q-111.1 -7.5 -113.2 -6.7Q-115.3 -5.9 -116.6 -4.2Q-117.2 -3.7 -117.3 -3.3Q-117.4 -3 -117.7 -3Q-118 -3 -118.2 -3.5Q-118.5 -4.1 -118.1 -4.7Q-116.3 -8.8 -113 -10.2Q-109.6 -11.7 -105.5 -11.7Q-104.6 -11.7 -102.2 -11.4Q-99.8 -11.1 -97.1 -10.8Q-93.6 -17.9 -90.7 -23.6Q-87.8 -29.4 -85.2 -33.2Q-90.9 -35.1 -97.4 -36.6Q-103.8 -38 -111.2 -38Q-116.7 -38 -121.2 -36.5Q-125.6 -35 -128.8 -32.5Q-131.9 -29.9 -133.6 -26.8Q-135.2 -23.7 -135.2 -20.6Q-135.2 -17.1 -133.9 -15Q-132.5 -13 -130.4 -12.1Q-128.2 -11.1 -125.9 -11.1Q-122.4 -11.1 -120 -12.8Q-117.6 -14.5 -116.2 -16.6Q-114.7 -18.7 -114.4 -20Q-114.1 -21.3 -113.4 -21.3Q-112.5 -21.3 -112.7 -20.2Q-113.1 -16.7 -115.1 -14.2Q-117.1 -11.6 -120 -10.3Q-122.8 -9 -126 -9Q-129.3 -9 -132.3 -10.6Q-135.3 -12.2 -137.2 -15.2Q-139.1 -18.2 -139.1 -22.5Q-139.1 -26 -137.6 -29.5Q-136 -32.9 -132.9 -35.8Q-129.8 -38.7 -124.9 -40.5Q-120.1 -42.2 -113.4 -42.2Q-108.8 -42.2 -103.8 -41.2Q-98.9 -40.1 -93.8 -38.5Q-88.8 -36.8 -83.9 -35.1Q-82.2 -37.2 -80.7 -38.4Q-79.2 -39.5 -77.6 -39.5Q-77 -39.5 -76.8 -39.3Q-76.5 -39 -76.5 -38.7Q-76.5 -38.4 -76.8 -38Q-77 -37.6 -77.6 -37.6Q-80.3 -37.6 -82.6 -34.7Q-76.9 -32.8 -71.6 -31.3Q-66.3 -29.8 -61.7 -29.8Q-58.2 -29.8 -57.1 -30.6Q-56 -31.3 -56 -32.7Q-56 -33.6 -55.5 -33.6Q-55.1 -33.6 -54.7 -33.1Q-54.3 -32.5 -54.3 -31.8Q-54.3 -29.9 -56.4 -28.7Q-58.6 -27.5 -62.3 -27.5Q-67.2 -27.5 -72.6 -29.2Q-77.9 -30.8 -83.9 -32.8Q-86 -29.2 -88.1 -23.4Q-90.1 -17.7 -92.9 -10.4Q-89.5 -10.1 -85.7 -9.9Q-81.9 -9.7 -79.5 -9.7Q-78.7 -9.7 -78.7 -9.2Q-78.7 -8.6 -80.5 -8.1Q-81.7 -7.8 -84.5 -7.6Q-87.4 -7.5 -90.4 -7.5Q-91 -7.5 -92 -7.5Q-92.9 -7.6 -94 -7.6Q-94.8 -5.7 -95.5 -3.9Q-96.3 -2 -97.1 0Q-100.5 7.9 -105.3 12.8Q-110.1 17.7 -115.6 20.3Q-121 23 -126.4 23.9Q-131.7 24.9 -136.2 24.9ZM-80.1 1.3Q-79.5 -0.1 -78.4 -3.1Q-77.4 -6 -76.3 -9.7Q-75.2 -13.4 -74.6 -16.6Q-74.4 -17.9 -73.7 -18.5Q-73.1 -19.1 -72.4 -19.1Q-71.4 -19.1 -70.5 -18.1Q-69.6 -17.1 -69.6 -15.3Q-69.6 -13 -70.9 -11.5Q-72.2 -9.9 -74.1 -8.4Q-73.4 -8.4 -72.5 -8.3Q-71.6 -8.3 -70.6 -8.3Q-66.8 -8.3 -63.2 -8.8Q-63 -8.3 -63 -8Q-63 -7 -63.6 -5.4Q-64.2 -3.8 -64.8 -2.5Q-65.2 -1.8 -66.1 0Q-67.1 1.9 -68.2 4.3Q-69.3 6.6 -70.1 8.9Q-70.8 11.1 -70.8 12.7Q-70.8 14.8 -69.2 14.8Q-67.7 14.8 -65 11.3Q-62.3 7.7 -59.6 1.5Q-58.6 1.5 -58.6 2.2Q-59.5 4.4 -60.8 6.9Q-62.1 9.5 -63.7 11.7Q-65.3 14 -67.1 15.5Q-69 16.9 -71 16.9Q-72.5 16.9 -74 15.7Q-75.5 14.5 -75.5 11.7Q-75.5 9.2 -74.5 6.9Q-73.6 4.5 -72.4 2.5Q-71.2 0.4 -70.2 -1.2Q-69.3 -2.8 -69.3 -3.7Q-69.3 -5.2 -71.1 -5.8Q-72.9 -6.4 -75.7 -6.5Q-77.2 -2.9 -77.9 -1.1Q-78.6 0.6 -79.2 2.2Q-80.5 2.2 -80.1 1.3ZM-42.3 17.1Q-44.2 17.1 -45.5 16.1Q-46.9 15 -46.9 11.9Q-46.9 10.5 -46.7 9.3Q-46.5 8.1 -46.2 6.8Q-46.9 8 -48.2 9.7Q-49.5 11.5 -51 13.1Q-52.6 14.8 -54.2 15.9Q-55.8 17 -57.3 17Q-59.4 17 -60.6 15.2Q-61.9 13.3 -61.9 10.3Q-61.9 7 -60.4 3.3Q-58.9 -0.5 -56.2 -3.9Q-53.6 -7.3 -50.2 -9.5Q-46.8 -11.6 -43 -11.6Q-41.2 -11.6 -39.5 -11Q-37.9 -10.4 -36.6 -9.1Q-36 -8.5 -36 -7.8Q-36 -7.3 -36.4 -7Q-36.8 -6.7 -37.5 -6.8Q-38.3 -9.6 -41.2 -9.6Q-42.6 -9.6 -44.3 -8.8Q-46.5 -7.6 -48.9 -5.2Q-51.3 -2.8 -53.4 0.3Q-55.5 3.3 -56.9 6.4Q-58.2 9.5 -58.2 12.1Q-58.2 14.7 -56.2 14.7Q-54.5 14.7 -52.6 13Q-50.8 11.4 -49 8.9Q-47.3 6.4 -45.9 3.9Q-44.5 1.4 -43.7 -0.1Q-42.5 -2.2 -41.5 -3.7Q-40.4 -5.1 -38.5 -5.1Q-37.6 -5.1 -36.8 -4.9Q-35.9 -4.6 -34.9 -4.8Q-37.3 -2.4 -39.1 0.9Q-40.9 4.1 -41.8 7.3Q-42.8 10.4 -42.8 12.6Q-42.8 15 -41.2 15Q-39.9 15 -38.5 13.5Q-37 12.1 -35.6 9.9Q-34.2 7.7 -33 5.4Q-31.8 3.2 -31.1 1.5Q-30.7 1.5 -30.4 1.6Q-30.2 1.7 -30.2 2.2Q-30.2 2.5 -30.4 2.9Q-30.6 3.3 -31 4.1Q-31.7 5.4 -32.8 7.6Q-33.9 9.7 -35.4 11.9Q-36.9 14.1 -38.7 15.6Q-40.4 17.1 -42.3 17.1ZM-59.8 42.2Q-64 42.2 -65.7 40.6Q-67.4 39 -67.4 36.8Q-67.4 34.6 -66.2 32.5Q-65.1 30.2 -63.1 28.5Q-61.1 26.9 -58.7 25.8Q-54.7 23.9 -49.4 22.7Q-44.1 21.5 -39.2 20Q-38.6 18.9 -37.9 17.7Q-37.2 16.5 -36.7 15.4Q-35.1 12.3 -33.7 9.1Q-32.4 6 -30.4 2.3Q-31.1 2.3 -31.1 1.5L-27.6 -6.5Q-27.5 -6.7 -27.4 -7Q-27.4 -7.2 -27.4 -7.6Q-27.4 -8.4 -27.8 -9Q-28.2 -9.6 -28.3 -9.9L-23.9 -10H-23.6Q-21.8 -10 -21.8 -8.9Q-21.8 -8.4 -22.3 -7.2L-28.6 7.8Q-29.8 10.4 -31 13Q-32.3 15.7 -33.7 18.4Q-28.1 16.2 -24.8 13.1Q-21.5 9.9 -19.7 6.8Q-17.9 3.7 -16.9 1.5Q-16 1.5 -16 2.2Q-16.8 4 -18.1 6.4Q-19.3 8.8 -21.4 11.5Q-23.5 14.2 -26.7 16.6Q-30 19.1 -34.9 20.9Q-36.8 24.3 -39.3 28Q-41.8 31.7 -44.9 35Q-48 38.2 -51.7 40.2Q-55.4 42.2 -59.8 42.2ZM-61.7 40.7Q-59.1 40.7 -56.3 39.1Q-53.5 37.5 -50.8 35Q-48.2 32.6 -46 30.1Q-43.8 27.5 -42.5 25.6Q-42 25 -41.6 24.2Q-41.2 23.4 -40.8 22.6Q-44.6 23.6 -49.2 24.9Q-53.9 26.1 -57.4 27.6Q-61.2 29.2 -63.3 32.1Q-65.5 35 -65.5 37.3Q-65.5 38.8 -64.6 39.7Q-63.6 40.7 -61.7 40.7ZM-21.6 -15Q-22.7 -15 -23.4 -15.8Q-24.2 -16.5 -24.2 -17.7Q-24.2 -19 -23.1 -20.1Q-22 -21.2 -20.6 -21.2Q-19.5 -21.2 -18.7 -20.4Q-17.9 -19.7 -17.9 -18.6Q-17.9 -17.2 -19 -16.1Q-20.1 -15 -21.6 -15ZM-0.5 -25.1Q-1.5 -23.6 -2.8 -21.3Q-4.1 -19 -5.1 -16.9Q-6.2 -14.7 -6.8 -13.6H0.6Q0.6 -13.3 0.3 -12.6Q-0 -11.9 -0.8 -11.5H-7.7Q-8.7 -9.4 -9.9 -6.4Q-11.1 -3.3 -12.3 -0.1Q-13.4 3.2 -14.2 6Q-15 8.8 -15 10.6Q-15 13 -14.3 14.1Q-13.7 15.3 -12 15.3Q-9.9 15.3 -7.9 13.2Q-5.9 11.1 -4.1 7.9Q-2.3 4.7 -1 1.5Q-0 1.5 -0 2.2Q-0.9 4.4 -2.2 6.9Q-3.4 9.5 -5.1 11.8Q-6.7 14.2 -8.7 15.6Q-10.7 17.1 -13.2 17.1Q-16.5 17.1 -17.7 15.2Q-18.9 13.4 -18.9 10.4Q-18.9 8.3 -18.1 5.2Q-17.3 2.1 -16.2 -1.1Q-15 -4.4 -13.9 -7.2Q-12.8 -10 -12.2 -11.5H-17.3Q-17.3 -12.2 -16.7 -12.9Q-16.2 -13.6 -15.5 -13.6H-11.3Q-10.7 -14.9 -9.8 -16.8Q-9 -18.7 -7.6 -21Q-6.4 -22.9 -4.5 -24Q-2.6 -25.1 -0.5 -25.1ZM3.8 16.9Q0.6 16.9 -1 14.5Q-2.5 12.2 -2.5 8.8Q-2.5 5.7 -1.4 2.4Q-0.1 -1.3 2.2 -4.3Q4.5 -7.3 7.2 -9.2Q9.9 -11.1 12.6 -11.1Q15.9 -11.1 17.5 -8.8Q19 -6.6 19 -3.2Q19 -0.8 18.2 1.8Q17.4 4.5 16.1 7Q17.1 8 19 8Q21.2 8 22.8 6.6Q24.4 5.2 25.9 1.5Q26.9 1.5 26.9 2.2Q25.4 5.9 23.4 7.6Q21.5 9.3 18.5 9.2Q16.6 9.2 15.4 8.2Q13.2 11.9 10.1 14.4Q7.1 16.9 3.8 16.9ZM4.9 15.1Q6.8 15.1 8.6 13.6Q10.4 12 11.9 10Q13.4 8 14.1 6.6Q12.8 4.3 12.6 3.1Q12.4 2 12.4 1.4Q12.4 -0.1 13.2 -0.9Q14 -1.7 14.8 -1.7Q15.9 -1.7 16.7 -0.7Q16.9 -1.6 16.9 -2.3Q17 -3.1 17 -3.8Q17 -5.9 16.3 -7.2Q15.5 -8.5 13.9 -8.5Q12.2 -8.5 10.4 -7.1Q8.6 -5.6 7 -3.3Q5.3 -0.9 4.1 2.1Q3.1 4.5 2.5 6.7Q2 8.9 2 10.7Q2 12.7 2.7 13.9Q3.4 15.1 4.9 15.1ZM18.3 17.5Q21.2 11.7 23.8 6Q26.4 0.3 29.2 -4.9Q30.8 -7.7 31.9 -8.9Q33 -10 34.8 -10Q35.5 -10 36.2 -9.8Q36.9 -9.6 37.6 -9.6Q38.1 -9.6 38.3 -9.7Q37.2 -9.1 35.4 -6.6Q33.6 -4.1 31.8 -0.8Q30 2.5 28.6 5.3Q30.1 3.5 31.7 1.7Q33.4 -0.2 35.4 -1.8Q37.3 -3.5 40 -5.3Q42.6 -7.1 45.2 -8.3Q47.7 -9.5 49.2 -9.5Q49.8 -9.5 50 -9.4Q50 -9.4 49.2 -7.8Q48.3 -6.3 47 -3.8Q45.7 -1.3 44.3 1.6Q43 4.4 41.9 7Q40.8 9.5 40.5 11.3Q40.3 12.3 40.3 13.2Q40.3 14.5 40.7 14.9Q41.2 15.3 41.8 15.3Q43.3 15.3 44.9 13.9Q46.5 12.6 47.9 10.5Q49.4 8.4 50.7 6Q51.9 3.6 52.8 1.5Q53.8 1.5 53.8 2.2Q52.9 4.4 51.6 7Q50.3 9.5 48.6 11.9Q47 14.2 45 15.7Q43 17.2 40.7 17.2Q39.1 17.2 37.4 16.1Q35.7 15 35.7 11.9Q35.7 11.1 35.9 10.1Q36 9.1 36.4 7.9Q37.1 6.3 37.9 4.5Q38.8 2.6 40.8 -0.6Q41.4 -1.4 41.5 -1.9Q41.6 -2.4 41.6 -2.7Q41.6 -3.7 40.7 -3.7Q40 -3.7 38.6 -2.9Q37.2 -2.1 35.2 -0.1Q33.2 1.8 30.4 5.3Q27.7 8.8 24.1 15.7Q23.5 16.7 22.9 16.8Q22.2 16.9 21 16.9Q20.2 17 19.5 17.1Q18.8 17.1 18.3 17.5ZM75.2 17.5 74.9 17.4V17.1Q74.9 16.9 75.6 15.5Q76.4 14 77.4 11.9Q78.5 9.8 79.7 7.6Q80.9 5.4 81.7 3.8Q82.6 2.2 82.8 1.8L63.3 2.4V1.8Q63.4 1.4 63.5 1.4Q63.6 1.3 63.6 1.2Q66.4 -2.3 69.9 -5.8Q73.4 -9.2 76.1 -12.2Q78.8 -15.2 81.5 -18.3Q84.2 -21.4 87 -25.1Q88.3 -26.9 89.5 -27.5Q90.7 -28.2 92.1 -28.4Q93.6 -28.6 95.7 -29L96.2 -28.6L96.3 -28.1Q96.3 -27.5 94.9 -25.9Q93.5 -24.2 91 -21.8Q88.5 -19.3 85.5 -16.5Q82.5 -13.7 79.4 -10.9Q76.2 -8.1 73.5 -5.7Q70.8 -3.3 68.9 -1.6Q67 0.1 66.4 0.6L83.8 0.2L88.9 -9.9Q89.6 -11 91 -11.1Q92.4 -11.3 93.5 -11.4L94 -11.2V-10.7Q94 -10.6 93.3 -9.1Q92.6 -7.6 91.6 -5.6Q90.6 -3.7 89.8 -2.1Q88.9 -0.5 88.7 -0.1H91Q91.5 -0.1 91.5 0.2Q91.5 0.6 91.2 1.2Q91 1.5 90.6 1.5L87.8 1.6Q87.3 2.5 86.3 4.7Q85.2 6.9 84 9.4Q82.7 11.9 81.7 13.9Q80.7 15.8 80.3 16.2Q80.1 16.4 79 16.7Q77.9 17 76.7 17.3Q75.6 17.5 75.2 17.5ZM105.3 17.8Q102.4 17.8 100.4 16.3Q98.5 14.9 97.5 12.5Q96.6 10.1 96.6 7.4Q96.6 4.4 97.8 0.5Q99 -3.4 101.1 -7.6Q103.2 -11.7 106 -15.6Q108.8 -19.5 112 -22.6Q115.2 -25.8 118.6 -27.6Q122 -29.4 125.4 -29.4Q129.6 -29.4 131.2 -26.8Q132.9 -24.3 132.9 -20.5Q132.9 -17.3 131.8 -13.3Q130.8 -9.3 128.9 -5Q127 -0.6 124.5 3.4Q122 7.5 118.9 10.7Q115.8 14 112.4 15.9Q109 17.8 105.3 17.8ZM106.3 16.2Q109 16.2 111.8 14.1Q114.6 12 117.2 8.5Q119.8 4.9 122.1 0.7Q124.3 -3.6 126.1 -7.9Q127.8 -12.3 128.8 -16Q129.8 -19.7 129.8 -22Q129.8 -24.3 128.9 -26.1Q128 -27.9 125.5 -27.9Q122.8 -27.9 120 -25.8Q117.3 -23.6 114.6 -20.1Q111.9 -16.5 109.5 -12.3Q107.2 -8 105.3 -3.7Q103.5 0.6 102.5 4.3Q101.4 7.9 101.4 10.1Q101.4 12.6 102.5 14.4Q103.5 16.2 106.3 16.2ZM143.9 17.5 143.6 17.4V17.1Q143.6 16.9 144.4 15.5Q145.1 14 146.2 11.9Q147.3 9.8 148.4 7.6Q149.6 5.4 150.5 3.8Q151.3 2.2 151.6 1.8L132.1 2.4V1.8Q132.1 1.4 132.2 1.4Q132.3 1.3 132.4 1.2Q135.2 -2.3 138.7 -5.8Q142.2 -9.2 144.9 -12.2Q147.6 -15.2 150.2 -18.3Q152.9 -21.4 155.7 -25.1Q157 -26.9 158.2 -27.5Q159.4 -28.2 160.9 -28.4Q162.3 -28.6 164.4 -29L164.9 -28.6L165 -28.1Q165.1 -27.5 163.6 -25.9Q162.2 -24.2 159.7 -21.8Q157.3 -19.3 154.3 -16.5Q151.2 -13.7 148.1 -10.9Q144.9 -8.1 142.2 -5.7Q139.5 -3.3 137.6 -1.6Q135.7 0.1 135.2 0.6L152.5 0.2L157.7 -9.9Q158.3 -11 159.7 -11.1Q161.2 -11.3 162.2 -11.4L162.8 -11.2V-10.7Q162.8 -10.6 162.1 -9.1Q161.3 -7.6 160.3 -5.6Q159.3 -3.7 158.5 -2.1Q157.7 -0.5 157.4 -0.1H159.7Q160.2 -0.1 160.2 0.2Q160.2 0.6 159.9 1.2Q159.7 1.5 159.3 1.5L156.6 1.6Q156.1 2.5 155 4.7Q153.9 6.9 152.7 9.4Q151.5 11.9 150.4 13.9Q149.4 15.8 149 16.2Q148.8 16.4 147.7 16.7Q146.6 17 145.5 17.3Q144.3 17.5 143.9 17.5Z", 6, -1);
+  // pijača: vrček piva zgoraj, šnops in kozarček spodaj
+  const OB = "#2b170c", pi = r(l, "g", {class:"napisTS", transform:"translate(325 122)"});
+  r(pi, "path", {d:"M20 -14 h9 q13 0 13 13 v10 q0 13 -13 13 h-9", fill:"none", stroke:OB, "stroke-width":10});
+  r(pi, "path", {d:"M20 -14 h9 q13 0 13 13 v10 q0 13 -13 13 h-9", fill:"none", stroke:"#e9eef0", "stroke-width":5.5});
+  r(pi, "path", {d:"M-25 -26 H23 L21 34 Q21 38 17 38 H-19 Q-23 38 -23 34Z", fill:"#eef2f2", stroke:OB, "stroke-width":2.4, "stroke-linejoin":"round"});
+  r(pi, "path", {d:"M-21 -22 H19 L17.5 32 H-19.5Z", fill:"#eda51f"});
+  r(pi, "path", {d:"M-21 -22 H-9 V32 H-19.5Z", fill:"#f7c653"});
+  for (const x of [-9, 5]) r(pi, "path", {d:`M${x} -14 V28`, stroke:"#c97c10", "stroke-width":2.2, "stroke-linecap":"round", "stroke-opacity":.7});
+  for (const [x, y, q] of [[-14,20,1.8],[-3,8,1.5],[11,16,1.9],[-2,24,1.3],[12,-2,1.4],[-15,-3,1.4]]) r(pi, "circle", {cx:x, cy:y, r:q, fill:"#fff3c9"});
+  r(pi, "path", {d:"M-28 -20 Q-34 -34 -21 -36 Q-18 -47 -6 -42 Q3 -51 12 -42 Q25 -45 25 -33 Q32 -25 24 -19 Q20 -14 15 -19 Q14 -4 8 -5 Q3 -6 3 -18 Q-6 -13 -12 -19 Q-20 -13 -28 -20Z", fill:"#fffaf0", stroke:OB, "stroke-width":2.2, "stroke-linejoin":"round"});
+  const sn = r(l, "g", {class:"napisTS", transform:"translate(329 576)"});
+  r(sn, "path", {d:"M-22 -48 h12 v19 q0 6 6 11 q5 5 5 12 v38 q0 6 -6 6 h-22 q-6 0 -6 -6 v-38 q0 -7 5 -12 q6 -5 6 -11Z", fill:"#dfe9e2", stroke:OB, "stroke-width":2.4, "stroke-linejoin":"round"});
+  r(sn, "path", {d:"M-20.5 -22 h9 q2 4 6 7 q4 4 4 9 v37 q0 4 -4 4 h-21 q-4 0 -4 -4 v-37 q0 -5 4 -9 q4 -3 6 -7Z", fill:"#e8cf86"});
+  r(sn, "rect", {x:-23.5, y:-56, width:15, height:10, rx:2, fill:"#a86b38", stroke:OB, "stroke-width":2});
+  r(sn, "rect", {x:-31, y:-4, width:30, height:25, rx:2, fill:"#fff8e6", stroke:OB, "stroke-width":1.4});
+  r(sn, "path", {d:"M-16 1 q3 0 3 5 q6 4 4 9 q-2 4 -7 4 q-5 0 -7 -4 q-2 -5 4 -9 q0 -5 3 -5Z", fill:"#a9b93a", stroke:OB, "stroke-width":1});    // hruška
+  r(sn, "path", {d:"M-16 1 q0 -3 2 -3.5", fill:"none", stroke:OB, "stroke-width":1.3});
+  r(sn, "path", {d:"M10 8 H36 L32 36 Q31.6 39 29 39 H17 Q14.4 39 14 36Z", fill:"#f1f5f4", stroke:OB, "stroke-width":2.2, "stroke-linejoin":"round"});
+  r(sn, "path", {d:"M12.8 15 H33.2 L30.8 32 H15.2Z", fill:"#e8cf86"});
+  r(sn, "path", {d:"M16 18 L17.6 30", stroke:"#fff", "stroke-width":2, "stroke-linecap":"round", "stroke-opacity":.8});
+  // basovska stran
+  // sponzorja, natisnjena na mehu: raztegneta se z njim, ko je zaprt, ju ni videti
+  const sz = r(m, "g", {id:"sponzorji"});
+  for (const [x, pot] of [[508, "M-227.1 -21.6Q-222.8 -21.6 -220.1 -20.4Q-217.3 -19.2 -215.2 -17.5Q-214.4 -16.9 -213.9 -16.9Q-212.7 -16.9 -212.3 -20.7H-210.9Q-211 -18.3 -211.1 -14.8Q-211.1 -11.2 -211.1 -5.4H-212.6Q-213 -9.2 -213.9 -12Q-214.9 -14.8 -217.3 -16.9Q-218.8 -18.3 -221.1 -19.2Q-223.3 -20 -225.6 -20Q-229.1 -20 -231.6 -18.2Q-234 -16.4 -235.6 -13.3Q-237.2 -10.2 -238 -6.3Q-238.7 -2.4 -238.7 1.8Q-238.7 13.2 -235.6 18.5Q-232.5 23.7 -226.6 23.7Q-225.1 23.7 -223.9 23.3Q-222.8 23 -222.1 22.4Q-221.2 21.8 -220.9 21.1Q-220.6 20.4 -220.6 19.2V12.9Q-220.6 10 -221 8.6Q-221.5 7.2 -222.9 6.7Q-224.3 6.2 -227 6.1V4.8Q-225.6 4.9 -223.8 4.9Q-221.9 5 -219.9 5Q-217.8 5 -216.1 5Q-213.5 5 -211.3 5Q-209 4.9 -207.6 4.8V6.1Q-208.8 6.2 -209.4 6.6Q-210 6.9 -210.3 8.1Q-210.5 9.2 -210.5 11.6V24.1H-211.8Q-211.8 23 -212.2 21.7Q-212.6 20.5 -213.6 20.5Q-214 20.5 -214.8 20.7Q-215.5 20.9 -217 21.8Q-219.4 23.1 -222 24.1Q-224.5 25 -227.4 25Q-234.7 25 -239.8 22.3Q-244.9 19.5 -247.4 14.4Q-250 9.3 -250 2.2Q-250 -5 -247.1 -10.4Q-244.1 -15.7 -239 -18.6Q-233.8 -21.6 -227.1 -21.6ZM-188.3 -9.5Q-183.7 -9.5 -180.2 -7.8Q-176.7 -6.1 -174.8 -2.3Q-172.8 1.5 -172.8 7.8Q-172.8 14 -174.8 17.8Q-176.7 21.6 -180.2 23.3Q-183.7 25 -188.3 25Q-192.8 25 -196.3 23.3Q-199.9 21.6 -201.8 17.8Q-203.8 14 -203.8 7.8Q-203.8 1.5 -201.8 -2.3Q-199.9 -6.1 -196.3 -7.8Q-192.8 -9.5 -188.3 -9.5ZM-188.3 -8.3Q-190.9 -8.3 -192.6 -4.5Q-194.3 -0.7 -194.3 7.8Q-194.3 16.2 -192.6 20Q-190.9 23.7 -188.3 23.7Q-185.7 23.7 -184.1 20Q-182.4 16.2 -182.4 7.8Q-182.4 -0.7 -184.1 -4.5Q-185.7 -8.3 -188.3 -8.3ZM-156.4 -9.5Q-153.7 -9.5 -151.7 -8.9Q-149.7 -8.2 -148.8 -7.6Q-146.7 -6.1 -146.2 -9.5H-144.8Q-145 -7.7 -145 -5.1Q-145.1 -2.6 -145.1 1.7H-146.4Q-146.7 -0.7 -147.6 -2.9Q-148.5 -5.2 -150.2 -6.7Q-151.9 -8.1 -154.5 -8.1Q-156.4 -8.1 -157.6 -7.1Q-158.9 -6 -158.9 -4.1Q-158.9 -2.2 -157.7 -0.8Q-156.6 0.7 -154.8 2Q-153 3.3 -151 4.7Q-148.9 6.3 -147.2 7.9Q-145.5 9.4 -144.5 11.2Q-143.5 13.1 -143.5 15.6Q-143.5 18.5 -145.2 20.6Q-146.8 22.7 -149.5 23.8Q-152.2 25 -155.5 25Q-157.4 25 -158.9 24.6Q-160.3 24.2 -161.4 23.6Q-162.2 23.3 -163 22.9Q-163.7 22.6 -164.3 22.3Q-165 22.1 -165.4 22.8Q-165.9 23.4 -166.2 24.5H-167.5Q-167.4 22.5 -167.3 19.6Q-167.2 16.7 -167.2 11.9H-165.9Q-165.5 15.3 -164.5 17.9Q-163.5 20.5 -161.8 22Q-160 23.5 -157.4 23.5Q-156.3 23.5 -155.3 23.1Q-154.3 22.6 -153.6 21.6Q-152.9 20.6 -152.9 19Q-152.9 16.2 -154.7 14.4Q-156.5 12.6 -159.3 10.4Q-161.4 8.8 -163.2 7.2Q-165 5.5 -166.1 3.6Q-167.2 1.7 -167.2 -0.8Q-167.2 -3.6 -165.7 -5.6Q-164.2 -7.6 -161.7 -8.5Q-159.2 -9.5 -156.4 -9.5ZM-126.8 -19V-8.6H-119.3V-7.4H-126.8V18.2Q-126.8 20.1 -126.1 20.9Q-125.4 21.7 -124 21.7Q-122.9 21.7 -121.7 20.8Q-120.6 20 -119.7 17.9L-118.6 18.5Q-119.6 21.3 -121.7 23.1Q-123.7 25 -127.3 25Q-129.4 25 -131 24.4Q-132.6 23.9 -133.6 22.8Q-135 21.4 -135.5 19.4Q-135.9 17.3 -135.9 14V-7.4H-141.2V-8.6H-135.9V-17Q-133.2 -17 -131 -17.5Q-128.8 -17.9 -126.8 -19ZM-109.1 -25Q-106.5 -25 -104.9 -23.7Q-103.4 -22.4 -103.4 -20.1Q-103.4 -17.8 -104.9 -16.5Q-106.5 -15.2 -109.1 -15.2Q-111.8 -15.2 -113.3 -16.5Q-114.9 -17.8 -114.9 -20.1Q-114.9 -22.4 -113.3 -23.7Q-111.8 -25 -109.1 -25ZM-104.2 -9.3V18.2Q-104.2 20.9 -103.3 21.8Q-102.3 22.8 -100.1 22.8V24.1Q-101.3 24 -103.7 23.9Q-106.1 23.8 -108.6 23.8Q-111 23.8 -113.6 23.9Q-116.1 24 -117.4 24.1V22.8Q-115.1 22.8 -114.2 21.8Q-113.3 20.9 -113.3 18.2V-1.7Q-113.3 -4.6 -114.2 -6Q-115 -7.3 -117.4 -7.3V-8.6Q-115.3 -8.5 -113.4 -8.5Q-110.8 -8.5 -108.5 -8.7Q-106.1 -8.9 -104.2 -9.3ZM-73.9 -9.5Q-71.2 -9.5 -69.5 -8.9Q-67.8 -8.2 -66.9 -7.1Q-65.9 -5.9 -65.4 -4Q-64.9 -2.1 -64.9 1.2V18.2Q-64.9 20.9 -64 21.8Q-63.1 22.8 -60.9 22.8V24.1Q-62.1 24 -64.5 23.9Q-66.9 23.8 -69.2 23.8Q-71.6 23.8 -74 23.9Q-76.3 24 -77.5 24.1V22.8Q-75.6 22.8 -74.8 21.8Q-74 20.9 -74 18.2V-1.5Q-74 -3.1 -74.4 -4.2Q-74.7 -5.4 -75.5 -6.1Q-76.3 -6.7 -78 -6.7Q-79.7 -6.7 -81.1 -5.8Q-82.5 -4.8 -83.4 -3.2Q-84.2 -1.5 -84.2 0.6V18.2Q-84.2 20.9 -83.4 21.8Q-82.7 22.8 -80.8 22.8V24.1Q-82 24 -84.1 23.9Q-86.3 23.8 -88.7 23.8Q-91.1 23.8 -93.6 23.9Q-96.1 24 -97.4 24.1V22.8Q-95.2 22.8 -94.3 21.8Q-93.4 20.9 -93.4 18.2V-1.7Q-93.4 -4.6 -94.2 -6Q-95.1 -7.3 -97.4 -7.3V-8.6Q-95.4 -8.5 -93.5 -8.5Q-90.8 -8.5 -88.5 -8.7Q-86.2 -8.9 -84.2 -9.3V-3.6Q-82.7 -6.9 -79.9 -8.2Q-77.2 -9.5 -73.9 -9.5ZM-46 -9.5Q-43.3 -9.5 -41.3 -8.9Q-39.4 -8.2 -38.5 -7.6Q-36.3 -6.1 -35.8 -9.5H-34.5Q-34.6 -7.7 -34.7 -5.1Q-34.7 -2.6 -34.7 1.7H-36.1Q-36.4 -0.7 -37.3 -2.9Q-38.1 -5.2 -39.8 -6.7Q-41.5 -8.1 -44.2 -8.1Q-46 -8.1 -47.3 -7.1Q-48.5 -6 -48.5 -4.1Q-48.5 -2.2 -47.4 -0.8Q-46.3 0.7 -44.4 2Q-42.6 3.3 -40.7 4.7Q-38.6 6.3 -36.9 7.9Q-35.2 9.4 -34.2 11.2Q-33.1 13.1 -33.1 15.6Q-33.1 18.5 -34.8 20.6Q-36.4 22.7 -39.1 23.8Q-41.8 25 -45.1 25Q-47 25 -48.5 24.6Q-50 24.2 -51.1 23.6Q-51.9 23.3 -52.6 22.9Q-53.3 22.6 -54 22.3Q-54.6 22.1 -55.1 22.8Q-55.6 23.4 -55.8 24.5H-57.1Q-57 22.5 -57 19.6Q-56.9 16.7 -56.9 11.9H-55.6Q-55.2 15.3 -54.2 17.9Q-53.2 20.5 -51.4 22Q-49.7 23.5 -47 23.5Q-45.9 23.5 -44.9 23.1Q-43.9 22.6 -43.2 21.6Q-42.6 20.6 -42.6 19Q-42.6 16.2 -44.4 14.4Q-46.2 12.6 -49 10.4Q-51 8.8 -52.8 7.2Q-54.6 5.5 -55.7 3.6Q-56.9 1.7 -56.9 -0.8Q-56.9 -3.6 -55.4 -5.6Q-53.8 -7.6 -51.3 -8.5Q-48.8 -9.5 -46 -9.5ZM-16.4 -19V-8.6H-9V-7.4H-16.4V18.2Q-16.4 20.1 -15.7 20.9Q-15 21.7 -13.6 21.7Q-12.5 21.7 -11.4 20.8Q-10.2 20 -9.3 17.9L-8.3 18.5Q-9.3 21.3 -11.3 23.1Q-13.4 25 -16.9 25Q-19 25 -20.6 24.4Q-22.2 23.9 -23.3 22.8Q-24.7 21.4 -25.1 19.4Q-25.5 17.3 -25.5 14V-7.4H-30.9V-8.6H-25.5V-17Q-22.9 -17 -20.6 -17.5Q-18.4 -17.9 -16.4 -19ZM23.6 -8.6V-7.4Q22.4 -7.1 21.3 -5.9Q20.2 -4.7 19.2 -1.9L10 24.2Q9 24.2 7.9 24.2Q6.9 24.2 5.9 24.2L-5.4 -3.8Q-6.4 -6.2 -7.4 -6.8Q-8.4 -7.3 -9.1 -7.3V-8.6Q-7.1 -8.5 -4.9 -8.4Q-2.7 -8.3 -0.1 -8.3Q1.9 -8.3 4.1 -8.4Q6.2 -8.5 8.1 -8.6V-7.3Q6.8 -7.3 5.8 -7.2Q4.7 -7.1 4.3 -6.4Q4 -5.7 4.5 -3.9L11.9 15.7L11.2 16.6L16.2 2.8Q17.4 -0.7 17.3 -2.8Q17.1 -5 15.9 -6.1Q14.7 -7.2 12.6 -7.4V-8.6Q13.6 -8.6 14.7 -8.5Q15.8 -8.5 16.8 -8.5Q17.9 -8.5 18.7 -8.5Q20 -8.5 21.4 -8.5Q22.8 -8.6 23.6 -8.6ZM40.6 -9.5Q45.2 -9.5 48.7 -7.8Q52.1 -6.1 54.1 -2.3Q56.1 1.5 56.1 7.8Q56.1 14 54.1 17.8Q52.1 21.6 48.7 23.3Q45.2 25 40.6 25Q36.1 25 32.5 23.3Q29 21.6 27 17.8Q25 14 25 7.8Q25 1.5 27 -2.3Q29 -6.1 32.5 -7.8Q36.1 -9.5 40.6 -9.5ZM40.6 -8.3Q38 -8.3 36.3 -4.5Q34.6 -0.7 34.6 7.8Q34.6 16.2 36.3 20Q38 23.7 40.6 23.7Q43.1 23.7 44.8 20Q46.5 16.2 46.5 7.8Q46.5 -0.7 44.8 -4.5Q43.1 -8.3 40.6 -8.3ZM116.8 -20.7V-19.5Q114.8 -19.1 112.5 -17.8Q110.2 -16.4 107.7 -13.5L95.8 0.7L99.4 -4.5L114.5 19Q115.4 20.4 116.4 21.3Q117.4 22.2 119.1 22.8V24.1Q116.8 24 114.1 23.9Q111.4 23.9 109.2 23.9Q107.9 23.9 106 23.9Q104.1 24 101.1 24.1V22.8Q103.7 22.7 104.3 22.1Q104.8 21.5 103.8 20L94.6 5.1Q93.7 3.6 93 2.9Q92.3 2.2 91.6 1.9Q91 1.6 89.8 1.6V0.2Q92.6 0.2 94.8 -1.3Q97 -2.8 99.6 -5.7L103.3 -10.2Q105.7 -13.1 106.1 -15.1Q106.5 -17.2 105.3 -18.3Q104.1 -19.5 101.5 -19.5V-20.7Q103.1 -20.7 104.5 -20.6Q106 -20.6 107.5 -20.6Q109.1 -20.5 110.9 -20.5Q112.7 -20.5 114.2 -20.6Q115.7 -20.7 116.8 -20.7ZM94.9 -20.7V-19.5Q92.9 -19.4 91.9 -19Q90.8 -18.6 90.5 -17.5Q90.2 -16.4 90.2 -14V17.4Q90.2 19.7 90.5 20.8Q90.9 21.9 91.9 22.3Q92.9 22.7 94.9 22.8V24.1Q93.2 24 90.6 23.9Q88 23.9 85.4 23.9Q82.3 23.9 79.7 23.9Q77 24 75.4 24.1V22.8Q77.4 22.7 78.4 22.3Q79.4 21.9 79.8 20.8Q80.1 19.7 80.1 17.4V-14Q80.1 -16.4 79.8 -17.5Q79.4 -18.6 78.4 -19Q77.3 -19.4 75.4 -19.5V-20.7Q77 -20.7 79.7 -20.6Q82.3 -20.5 85.4 -20.5Q88 -20.5 90.6 -20.6Q93.2 -20.7 94.9 -20.7ZM153.4 -20.9Q155.9 -20.9 157.4 -20.5Q159 -20.2 160 -19.5Q161 -19.1 161.9 -18.4Q162.8 -17.7 163.3 -16.7Q163.9 -15.7 163.9 -14.4Q163.9 -12.5 162.4 -11.4Q161 -10.2 159 -10.2Q157.1 -10.2 155.8 -11.2Q154.4 -12.1 154.4 -14.2Q154.4 -15.7 155.5 -17Q156.7 -18.3 158.4 -18.6Q158 -19.2 156.8 -19.5Q155.7 -19.8 154.3 -19.8Q151 -19.8 148.7 -17.7Q146.4 -15.7 146.4 -11.5Q146.4 -10 146.9 -8.4Q147.4 -6.7 148.8 -5Q149.9 -5.3 150.8 -5.4Q151.7 -5.5 152.4 -5.5Q153.5 -5.5 154.1 -5.1Q154.7 -4.6 154.7 -3.8Q154.7 -3.3 154.2 -2.9Q153.7 -2.5 152.9 -2.5Q151.9 -2.5 150.7 -3.1Q149.6 -3.7 148.9 -4.1Q145.9 -2.6 144 -0.3Q142.2 2.1 142.2 6.1Q142.2 10.3 144.5 13Q146.7 15.7 150.9 17Q155 18.4 160.7 18.4Q163.8 18.4 166.9 17.7Q170 17 172.5 15.6Q175 14.2 176.6 12.2Q178.1 10.1 178.1 7.4Q178.1 6.4 177.8 4.8Q177.5 3.3 176.4 1.7Q175.4 0.2 172.9 -0.9L173.3 -1.4Q176.7 -0.3 178.5 2.6Q180.3 5.6 180.3 9.5Q180.3 13.9 177.6 17.4Q174.8 20.9 169.9 23Q165 25 158.4 25Q153.2 25 148.9 23.9Q144.6 22.8 141.6 20.8Q138.5 18.7 136.8 15.8Q135.1 12.9 135.1 9.2Q135.1 5.7 136.6 3.2Q138.1 0.7 140.3 -0.9Q142.4 -2.6 144.6 -3.5Q146.7 -4.3 148 -4.7Q146 -5.5 144.4 -6.6Q142.8 -7.7 141.8 -9.2Q140.8 -10.7 140.8 -12.6Q140.8 -14.7 141.9 -16.2Q143 -17.8 144.8 -18.8Q146.6 -19.8 148.9 -20.3Q151.1 -20.9 153.4 -20.9ZM178.3 -21.6Q182.8 -21.6 185.6 -19.3Q188.4 -16.9 188.4 -12.7Q188.4 -9.5 186.8 -7.2Q185.3 -5 182.4 -3.6Q179.5 -2.2 175.5 -1.4Q174.7 -1.1 173.3 -0.7Q172 -0.3 170.6 0.1Q169.2 0.5 167.9 0.9Q166.6 1.2 165.7 1.5Q160.7 2.6 158.1 3.9Q155.4 5.3 155.4 7.6Q155.4 9.2 156.5 10.4Q157.5 11.5 159.1 12.1Q160.7 12.8 162.2 12.8Q162.7 12.8 163.2 12.7Q163.7 12.6 164.1 12.4Q164.6 12.3 164.8 12.1Q163.2 11.6 162.4 10.5Q161.6 9.4 161.6 7.9Q161.6 5.9 163.1 4.8Q164.5 3.8 166.7 3.8Q169 3.8 170.3 5Q171.6 6.2 171.6 8.1Q171.6 10 170.3 11.3Q169.1 12.6 167.1 13.2Q165.1 13.8 162.6 13.8Q160.1 13.8 157.9 12.9Q155.7 12.1 154.4 10.3Q153.1 8.5 153.1 5.7Q153.1 2.4 154.8 0.1Q156.5 -2.1 159.7 -3.6Q162.9 -5.1 167.3 -5.9Q168.6 -6.2 170.3 -6.6Q171.9 -7.1 173.6 -7.5Q175.3 -7.9 176.7 -8.5Q181.3 -9.6 183.8 -11Q186.3 -12.4 186.3 -14.7Q186.3 -16.4 185.3 -17.7Q184.2 -19 182.6 -19.8Q180.9 -20.5 179.2 -20.5Q178.6 -20.5 178.1 -20.4Q177.6 -20.4 177.3 -20.2Q178.9 -19.6 179.7 -18.5Q180.4 -17.3 180.4 -16.2Q180.4 -14.2 179 -13.2Q177.5 -12.1 175.4 -12.1Q173.2 -12.1 171.8 -13.2Q170.4 -14.3 170.4 -16.3Q170.4 -18 171.4 -19.2Q172.4 -20.4 174.1 -21Q175.9 -21.6 178.3 -21.6ZM247.8 -20.7V-19.5Q245.8 -19.1 243.4 -17.8Q241.1 -16.4 238.6 -13.5L226.7 0.7L230.4 -4.5L245.4 19Q246.3 20.4 247.3 21.3Q248.4 22.2 250 22.8V24.1Q247.8 24 245.1 23.9Q242.3 23.9 240.1 23.9Q238.8 23.9 236.9 23.9Q235 24 232.1 24.1V22.8Q234.7 22.7 235.2 22.1Q235.8 21.5 234.7 20L225.6 5.1Q224.7 3.6 224 2.9Q223.3 2.2 222.6 1.9Q221.9 1.6 220.7 1.6V0.2Q223.5 0.2 225.7 -1.3Q227.9 -2.8 230.5 -5.7L234.2 -10.2Q236.6 -13.1 237.1 -15.1Q237.5 -17.2 236.2 -18.3Q235 -19.5 232.5 -19.5V-20.7Q234 -20.7 235.5 -20.6Q236.9 -20.6 238.4 -20.6Q240 -20.5 241.8 -20.5Q243.7 -20.5 245.2 -20.6Q246.6 -20.7 247.8 -20.7ZM225.9 -20.7V-19.5Q223.9 -19.4 222.8 -19Q221.8 -18.6 221.4 -17.5Q221.1 -16.4 221.1 -14V17.4Q221.1 19.7 221.5 20.8Q221.8 21.9 222.8 22.3Q223.9 22.7 225.9 22.8V24.1Q224.2 24 221.6 23.9Q219 23.9 216.3 23.9Q213.3 23.9 210.6 23.9Q207.9 24 206.3 24.1V22.8Q208.3 22.7 209.4 22.3Q210.4 21.9 210.7 20.8Q211.1 19.7 211.1 17.4V-14Q211.1 -16.4 210.7 -17.5Q210.4 -18.6 209.3 -19Q208.3 -19.4 206.3 -19.5V-20.7Q207.9 -20.7 210.6 -20.6Q213.3 -20.5 216.3 -20.5Q219 -20.5 221.6 -20.6Q224.2 -20.7 225.9 -20.7Z"], [602, "M-166.8 -21.1Q-165.1 -21 -162.4 -21Q-159.6 -20.9 -156.9 -20.9Q-153.8 -20.9 -150.8 -21Q-147.9 -21 -146.7 -21Q-138.6 -21 -134.6 -18.2Q-130.6 -15.3 -130.6 -10.8Q-130.6 -8.5 -131.9 -6.2Q-133.3 -3.8 -136.2 -2Q-139 -0.2 -143.6 0.7V0.8Q-137.5 1.3 -133.9 3Q-130.3 4.8 -128.7 7.3Q-127.2 9.7 -127.2 12.4Q-127.2 16.5 -129.3 19.3Q-131.5 22.1 -135.5 23.6Q-139.6 25.1 -145.2 25.1Q-146.7 25.1 -149.7 25Q-152.6 24.9 -156.8 24.9Q-159.6 24.9 -162.4 24.9Q-165.1 24.9 -166.8 25.1V23.8Q-164.7 23.6 -163.7 23.2Q-162.6 22.8 -162.3 21.7Q-161.9 20.5 -161.9 18.2V-14.2Q-161.9 -16.6 -162.3 -17.7Q-162.6 -18.9 -163.7 -19.3Q-164.8 -19.7 -166.8 -19.8ZM-147.5 -19.8Q-150.1 -19.8 -150.8 -18.7Q-151.6 -17.6 -151.6 -14.2V18.2Q-151.6 20.4 -151.2 21.6Q-150.8 22.8 -149.9 23.2Q-149 23.6 -147.1 23.6Q-142.4 23.6 -140.2 20.6Q-138 17.6 -138 12.2Q-138 7.1 -140.5 4.4Q-143 1.7 -148.8 1.7H-154.4Q-154.4 1.7 -154.4 1.1Q-154.4 0.6 -154.4 0.6H-148.8Q-145.7 0.6 -144.1 -0.9Q-142.4 -2.4 -141.8 -4.8Q-141.1 -7.3 -141.1 -10.1Q-141.1 -14.9 -142.6 -17.3Q-144.1 -19.8 -147.5 -19.8ZM-114.7 25.5Q-117.6 25.5 -119.6 24.4Q-121.5 23.3 -122.4 21.4Q-123.3 19.6 -123.3 17.4Q-123.3 14.6 -122.1 12.8Q-120.8 11 -118.8 9.9Q-116.7 8.8 -114.5 8.1Q-112.3 7.4 -110.2 6.7Q-108.1 6 -106.9 5.1Q-105.6 4.1 -105.6 2.6V-2.4Q-105.6 -4.1 -106.2 -5.5Q-106.7 -6.8 -107.9 -7.5Q-109 -8.2 -110.8 -8.2Q-112.1 -8.2 -113.4 -7.9Q-114.7 -7.5 -115.6 -6.7Q-113.8 -6 -112.7 -4.7Q-111.7 -3.4 -111.7 -1.7Q-111.7 0.6 -113.3 1.9Q-114.8 3.2 -116.9 3.2Q-119.2 3.2 -120.4 1.7Q-121.6 0.2 -121.6 -1.9Q-121.6 -3.7 -120.7 -5Q-119.7 -6.2 -118.1 -7.3Q-116.2 -8.4 -113.7 -9Q-111.1 -9.5 -108.1 -9.5Q-105.1 -9.5 -102.7 -8.9Q-100.3 -8.3 -98.6 -6.7Q-97.1 -5.2 -96.7 -3Q-96.2 -0.8 -96.2 2.5V20.2Q-96.2 21.9 -95.9 22.5Q-95.6 23.1 -94.8 23.1Q-94.2 23.1 -93.6 22.8Q-93.1 22.5 -92.4 22L-91.8 23.1Q-93.2 24.3 -94.9 24.9Q-96.7 25.5 -99 25.5Q-101.4 25.5 -102.8 24.8Q-104.2 24.2 -104.9 23Q-105.5 21.8 -105.5 20.2Q-107 22.7 -109.3 24.1Q-111.5 25.5 -114.7 25.5ZM-110 21.3Q-108.7 21.3 -107.7 20.7Q-106.6 20.1 -105.6 18.7V5.3Q-106.2 6.3 -107.2 7.1Q-108.3 7.9 -109.4 8.7Q-110.6 9.5 -111.7 10.5Q-112.8 11.4 -113.4 12.9Q-114.1 14.3 -114.1 16.3Q-114.1 18.9 -113 20.1Q-111.9 21.3 -110 21.3ZM-67.5 -9.5Q-65.4 -9.5 -64.1 -8.7Q-62.8 -7.8 -62.2 -6.4Q-61.5 -5.1 -61.5 -3.6Q-61.5 -1.1 -62.9 0.4Q-64.3 1.9 -66.6 1.9Q-68.9 1.9 -70.2 0.8Q-71.4 -0.4 -71.4 -2.2Q-71.4 -4.1 -70.6 -5.3Q-69.8 -6.5 -68.6 -7.3Q-69.5 -7.6 -70.4 -7.3Q-71.6 -7.1 -72.7 -6.3Q-73.9 -5.4 -74.6 -4.2Q-75.4 -3 -75.9 -1.6Q-76.3 -0.2 -76.3 1.1V18.4Q-76.3 21.5 -74.8 22.6Q-73.3 23.7 -70.2 23.7V25.1Q-71.7 25 -74.6 24.9Q-77.4 24.8 -80.6 24.8Q-83.2 24.8 -85.9 24.9Q-88.5 25 -89.9 25.1V23.7Q-87.6 23.7 -86.7 22.7Q-85.7 21.7 -85.7 19V-1.5Q-85.7 -4.5 -86.6 -5.9Q-87.5 -7.3 -89.9 -7.3V-8.6Q-87.8 -8.4 -85.9 -8.4Q-83.1 -8.4 -80.7 -8.7Q-78.4 -8.9 -76.3 -9.4V-3.3Q-75.6 -5.1 -74.2 -6.5Q-72.9 -7.9 -71.2 -8.7Q-69.6 -9.5 -67.5 -9.5ZM-21.3 -22Q-17 -22 -14.2 -20.7Q-11.5 -19.5 -9.3 -17.8Q-8 -16.8 -7.3 -17.5Q-6.6 -18.3 -6.4 -21.1H-4.9Q-5 -18.5 -5.1 -14.9Q-5.1 -11.3 -5.1 -5.3H-6.6Q-7 -8.3 -7.5 -10.4Q-8 -12.5 -8.9 -14.2Q-9.8 -15.8 -11.5 -17.1Q-13.2 -18.7 -15.3 -19.5Q-17.5 -20.3 -19.8 -20.3Q-23.3 -20.3 -25.8 -18.4Q-28.3 -16.6 -29.8 -13.4Q-31.4 -10.2 -32.1 -6.2Q-32.8 -2.2 -32.8 2.1Q-32.8 6.5 -32 10.5Q-31.3 14.5 -29.7 17.6Q-28.1 20.8 -25.6 22.6Q-23 24.4 -19.6 24.4Q-17.4 24.4 -15.2 23.6Q-13 22.8 -11.5 21.2Q-8.9 19.3 -8 16.4Q-7.1 13.5 -6.6 8.6H-5.1Q-5.1 14.8 -5.1 18.6Q-5 22.5 -4.9 25.1H-6.4Q-6.6 22.3 -7.3 21.5Q-7.9 20.8 -9.3 21.7Q-11.7 23.4 -14.4 24.7Q-17.1 26 -21.4 26Q-28.3 26 -33.5 23.2Q-38.7 20.4 -41.5 15.1Q-44.4 9.8 -44.4 2.4Q-44.4 -4.9 -41.4 -10.4Q-38.5 -15.9 -33.3 -18.9Q-28.1 -22 -21.3 -22ZM17.1 -9.5Q21.9 -9.5 25.5 -7.8Q29.1 -6 31.1 -2.1Q33.1 1.8 33.1 8.2Q33.1 14.7 31.1 18.6Q29.1 22.5 25.5 24.2Q21.9 26 17.1 26Q12.5 26 8.9 24.2Q5.3 22.5 3.2 18.6Q1.2 14.7 1.2 8.2Q1.2 1.8 3.2 -2.1Q5.3 -6 8.9 -7.8Q12.5 -9.5 17.1 -9.5ZM17.1 -8.2Q14.5 -8.2 12.8 -4.4Q11 -0.5 11 8.2Q11 17 12.8 20.8Q14.5 24.7 17.1 24.7Q19.8 24.7 21.5 20.8Q23.3 17 23.3 8.2Q23.3 -0.5 21.5 -4.4Q19.8 -8.2 17.1 -8.2ZM49.8 -26V19Q49.8 21.7 50.7 22.7Q51.7 23.7 54 23.7V25.1Q52.7 25 50.3 24.9Q47.8 24.8 45.2 24.8Q42.7 24.8 40.1 24.9Q37.5 25 36.2 25.1V23.7Q38.5 23.7 39.5 22.7Q40.4 21.7 40.4 19V-18.2Q40.4 -21.1 39.5 -22.5Q38.7 -23.9 36.2 -23.9V-25.3Q38.3 -25.1 40.3 -25.1Q43 -25.1 45.4 -25.3Q47.8 -25.5 49.8 -26ZM65.8 25.5Q62.8 25.5 60.9 24.4Q58.9 23.3 58 21.4Q57.1 19.6 57.1 17.4Q57.1 14.6 58.4 12.8Q59.6 11 61.7 9.9Q63.7 8.8 65.9 8.1Q68.2 7.4 70.2 6.7Q72.3 6 73.6 5.1Q74.8 4.1 74.8 2.6V-2.4Q74.8 -4.1 74.3 -5.5Q73.7 -6.8 72.6 -7.5Q71.4 -8.2 69.6 -8.2Q68.3 -8.2 67 -7.9Q65.7 -7.5 64.9 -6.7Q66.7 -6 67.7 -4.7Q68.7 -3.4 68.7 -1.7Q68.7 0.6 67.2 1.9Q65.6 3.2 63.6 3.2Q61.2 3.2 60 1.7Q58.8 0.2 58.8 -1.9Q58.8 -3.7 59.7 -5Q60.7 -6.2 62.4 -7.3Q64.2 -8.4 66.8 -9Q69.4 -9.5 72.4 -9.5Q75.4 -9.5 77.8 -8.9Q80.2 -8.3 81.8 -6.7Q83.3 -5.2 83.8 -3Q84.2 -0.8 84.2 2.5V20.2Q84.2 21.9 84.5 22.5Q84.9 23.1 85.7 23.1Q86.2 23.1 86.8 22.8Q87.4 22.5 88 22L88.7 23.1Q87.3 24.3 85.5 24.9Q83.7 25.5 81.5 25.5Q79.1 25.5 77.6 24.8Q76.2 24.2 75.6 23Q75 21.8 75 20.2Q73.4 22.7 71.2 24.1Q69 25.5 65.8 25.5ZM70.4 21.3Q71.7 21.3 72.8 20.7Q73.9 20.1 74.8 18.7V5.3Q74.2 6.3 73.2 7.1Q72.2 7.9 71 8.7Q69.8 9.5 68.7 10.5Q67.7 11.4 67 12.9Q66.4 14.3 66.4 16.3Q66.4 18.9 67.5 20.1Q68.6 21.3 70.4 21.3ZM103.8 -19.3V-8.6H111.5V-7.3H103.8V19Q103.8 21 104.5 21.8Q105.2 22.6 106.6 22.6Q107.8 22.6 109 21.7Q110.2 20.8 111.1 18.7L112.2 19.3Q111.1 22.2 109 24.1Q106.9 26 103.3 26Q101.1 26 99.5 25.4Q97.8 24.9 96.7 23.8Q95.3 22.3 94.8 20.2Q94.4 18.1 94.4 14.7V-7.3H88.9V-8.6H94.4V-17.2Q97.1 -17.2 99.4 -17.7Q101.8 -18.2 103.8 -19.3ZM122 -25.5Q124.7 -25.5 126.3 -24.1Q127.9 -22.8 127.9 -20.4Q127.9 -18.1 126.3 -16.8Q124.7 -15.4 122 -15.4Q119.2 -15.4 117.6 -16.8Q116 -18.1 116 -20.4Q116 -22.8 117.6 -24.1Q119.2 -25.5 122 -25.5ZM127 -9.4V19Q127 21.7 128 22.7Q128.9 23.7 131.2 23.7V25.1Q130 25 127.6 24.9Q125.1 24.8 122.6 24.8Q120 24.8 117.4 24.9Q114.8 25 113.5 25.1V23.7Q115.8 23.7 116.7 22.7Q117.7 21.7 117.7 19V-1.5Q117.7 -4.5 116.8 -5.9Q115.9 -7.3 113.5 -7.3V-8.6Q115.6 -8.4 117.5 -8.4Q120.3 -8.4 122.6 -8.7Q125 -8.9 127 -9.4ZM150.8 -9.5Q155.6 -9.5 159.2 -7.8Q162.8 -6 164.8 -2.1Q166.8 1.8 166.8 8.2Q166.8 14.7 164.8 18.6Q162.8 22.5 159.2 24.2Q155.6 26 150.8 26Q146.2 26 142.6 24.2Q139 22.5 136.9 18.6Q134.9 14.7 134.9 8.2Q134.9 1.8 136.9 -2.1Q139 -6 142.6 -7.8Q146.2 -9.5 150.8 -9.5ZM150.8 -8.2Q148.2 -8.2 146.5 -4.4Q144.7 -0.5 144.7 8.2Q144.7 17 146.5 20.8Q148.2 24.7 150.8 24.7Q153.5 24.7 155.2 20.8Q157 17 157 8.2Q157 -0.5 155.2 -4.4Q153.5 -8.2 150.8 -8.2Z"]])
+    r(sz, "path", {d:pot, transform:`translate(${430 + (x - 430) / 2.5} 348) scale(.4 1) rotate(-90)`, fill:"#f3cf8b", stroke:"#0d0e0f", "stroke-width":7, "stroke-linejoin":"round", "paint-order":"stroke"});
+  les(d, 530, 24, 50, 648, "les2", 4);
+  izrezi(d, 555, 60, 640, "#4a2d1b");
+  les(d, 580, 24, 132, 648, "les", 11);
+  vogal(d, 712, 24, -1, 1); vogal(d, 712, 672, -1, -1);
+  for (const y of [38, 640]) { r(d, "rect", {x:712, y, width:14, height:16, fill:"url(#kovina)", stroke:"#666"}); r(d, "rect", {x:726, y:y-4, width:10, height:24, rx:4, fill:"url(#kovina)", stroke:"#666"}); }
+  for (const [x, y] of [[676,92],[638,140],[620,196],[620,500],[638,556],[676,604]]) lijak(d, x, y);
+  // medeninasta tablica TS BANDA na basovski strani
+  const pl = r(d, "g", {class:"napisTS", transform:"translate(614 348) rotate(-90)"});
+  r(pl, "rect", {x:-116, y:-19, width:234, height:41, rx:6, fill:"#000", "fill-opacity":.28});
+  r(pl, "rect", {x:-117, y:-21, width:234, height:41, rx:6, fill:"url(#medenina)", stroke:"#5b3f12", "stroke-width":1.4});
+  r(pl, "rect", {x:-113, y:-17, width:226, height:33, rx:3.5, fill:"none", stroke:"#7a5a1e", "stroke-width":.9});
+  for (const v of [-101, 101]) { r(pl, "circle", {cx:v, cy:-.5, r:4.2, fill:"#8a6a2a", stroke:"#4d3611", "stroke-width":.8}); r(pl, "path", {d:`M${v-2.6} -2.2 L${v+2.6} 1.2`, stroke:"#3a280c", "stroke-width":1.2}); }
+  r(pl, "path", {d:"M-56.1 -10.8Q-56.3 -9.3 -56.3 -7.8Q-56.4 -6.4 -56.4 -5.6Q-56.4 -5 -56.3 -4.4Q-56.3 -3.7 -56.3 -3.3H-57Q-57.5 -5.9 -58.2 -7.4Q-59 -8.9 -60 -9.5Q-61 -10.1 -62.4 -10.1H-63.1V7.3Q-63.1 8.5 -62.9 9.2Q-62.6 9.8 -61.9 10Q-61.2 10.2 -59.9 10.2V10.8Q-60.8 10.8 -62.4 10.7Q-64 10.7 -65.7 10.7Q-67.4 10.7 -68.9 10.7Q-70.4 10.8 -71.3 10.8V10.2Q-69.9 10.2 -69.2 10Q-68.5 9.8 -68.2 9.2Q-68 8.5 -68 7.3V-10.1H-68.7Q-70.1 -10.1 -71.1 -9.5Q-72.2 -8.9 -72.9 -7.4Q-73.6 -5.9 -74.2 -3.3H-74.9Q-74.8 -3.7 -74.8 -4.4Q-74.8 -5 -74.8 -5.6Q-74.8 -6.4 -74.8 -7.8Q-74.9 -9.3 -75 -10.8Q-73.6 -10.8 -71.9 -10.8Q-70.3 -10.7 -68.6 -10.7Q-66.9 -10.7 -65.6 -10.7Q-64.2 -10.7 -62.5 -10.7Q-60.8 -10.7 -59.2 -10.8Q-57.5 -10.8 -56.1 -10.8ZM-46.7 -11.2Q-44.9 -11.2 -43.9 -10.8Q-42.9 -10.5 -42.2 -10Q-41.8 -9.8 -41.6 -9.7Q-41.4 -9.6 -41.2 -9.6Q-40.9 -9.6 -40.7 -9.9Q-40.6 -10.3 -40.5 -11H-39.8Q-39.8 -10.4 -39.9 -9.6Q-39.9 -8.8 -39.9 -7.4Q-39.9 -6.1 -39.9 -4H-40.6Q-40.8 -5.6 -41.4 -7.1Q-42 -8.6 -43.1 -9.5Q-44.2 -10.5 -45.8 -10.5Q-47.3 -10.5 -48.3 -9.7Q-49.2 -8.8 -49.2 -7.4Q-49.2 -6.2 -48.6 -5.3Q-48 -4.4 -46.8 -3.6Q-45.6 -2.8 -43.9 -1.6Q-42.5 -0.7 -41.3 0.3Q-40.2 1.2 -39.5 2.4Q-38.8 3.6 -38.8 5.3Q-38.8 7.3 -39.8 8.6Q-40.9 9.9 -42.6 10.6Q-44.3 11.2 -46.3 11.2Q-48.2 11.2 -49.4 10.9Q-50.5 10.5 -51.3 10.1Q-51.9 9.7 -52.3 9.7Q-52.6 9.7 -52.7 10Q-52.9 10.3 -53 11H-53.7Q-53.6 10.3 -53.6 9.3Q-53.6 8.3 -53.6 6.8Q-53.5 5.2 -53.5 2.8H-52.8Q-52.7 4.8 -52.2 6.5Q-51.6 8.3 -50.4 9.4Q-49.2 10.4 -47.3 10.4Q-46.2 10.4 -45.4 10.1Q-44.5 9.7 -44 8.9Q-43.5 8.1 -43.5 7Q-43.5 5.7 -44.1 4.8Q-44.7 3.8 -45.7 3Q-46.7 2.2 -48.1 1.3Q-49.5 0.4 -50.8 -0.6Q-52 -1.5 -52.8 -2.7Q-53.5 -4 -53.5 -5.6Q-53.5 -7.6 -52.6 -8.8Q-51.6 -10 -50 -10.6Q-48.4 -11.2 -46.7 -11.2ZM-29.3 -10.8Q-28.5 -10.8 -27.3 -10.8Q-26 -10.7 -24.7 -10.7Q-23.2 -10.7 -21.9 -10.8Q-20.5 -10.8 -19.9 -10.8Q-16.1 -10.8 -14.2 -9.5Q-12.3 -8.1 -12.3 -6Q-12.3 -4.9 -13 -3.8Q-13.6 -2.7 -15 -1.9Q-16.3 -1 -18.5 -0.6V-0.6Q-15.6 -0.4 -13.9 0.5Q-12.2 1.3 -11.5 2.5Q-10.8 3.6 -10.8 4.9Q-10.8 6.8 -11.8 8.1Q-12.8 9.4 -14.7 10.1Q-16.6 10.8 -19.2 10.8Q-19.9 10.8 -21.3 10.8Q-22.7 10.7 -24.6 10.7Q-26 10.7 -27.3 10.7Q-28.5 10.7 -29.3 10.8V10.2Q-28.4 10.1 -27.9 9.9Q-27.4 9.8 -27.2 9.2Q-27 8.7 -27 7.6V-7.6Q-27 -8.7 -27.2 -9.3Q-27.4 -9.8 -27.9 -10Q-28.4 -10.2 -29.3 -10.2ZM-20.3 -10.2Q-21.5 -10.2 -21.8 -9.7Q-22.2 -9.2 -22.2 -7.6V7.6Q-22.2 8.6 -22 9.2Q-21.9 9.7 -21.4 9.9Q-21 10.1 -20.1 10.1Q-17.9 10.1 -16.9 8.7Q-15.8 7.3 -15.8 4.8Q-15.8 2.4 -17 1.1Q-18.2 -0.2 -20.9 -0.2H-23.5Q-23.5 -0.2 -23.5 -0.4Q-23.5 -0.7 -23.5 -0.7H-20.9Q-19.4 -0.7 -18.7 -1.4Q-17.9 -2.1 -17.6 -3.2Q-17.3 -4.4 -17.3 -5.7Q-17.3 -7.9 -18 -9.1Q-18.7 -10.2 -20.3 -10.2ZM1 -10.9 8.4 8.2Q8.8 9.3 9.4 9.7Q9.9 10.2 10.3 10.2V10.8Q9.4 10.7 8.2 10.7Q6.9 10.7 5.7 10.7Q4.3 10.7 3 10.7Q1.8 10.7 1 10.8V10.2Q2.6 10.1 3 9.7Q3.4 9.2 2.8 7.6L-2.4 -6.6L-1.8 -7.4L-6.5 4.7Q-7.2 6.4 -7.3 7.5Q-7.4 8.5 -7.1 9.1Q-6.8 9.7 -6.2 9.9Q-5.5 10.2 -4.6 10.2V10.8Q-5.6 10.7 -6.5 10.7Q-7.5 10.7 -8.4 10.7Q-9.1 10.7 -9.7 10.7Q-10.3 10.7 -10.7 10.8V10.2Q-10.1 10.1 -9.4 9.4Q-8.7 8.7 -8.1 7L-1.1 -10.9Q-0.6 -10.9 -0.1 -10.9Q0.5 -10.9 1 -10.9ZM3.1 2V2.6H-6L-5.7 2ZM30.7 -10.8V-10.2Q29.7 -10.1 29.2 -9.7Q28.7 -9.3 28.6 -8.5Q28.4 -7.7 28.4 -6.2V10.9Q28 10.8 27.6 10.8Q27.3 10.8 26.8 10.9L13.6 -5.9V5.8Q13.6 7.5 13.8 8.4Q13.9 9.3 14.6 9.7Q15.2 10 16.5 10.2V10.8Q16 10.7 15 10.7Q14.1 10.7 13.2 10.7Q12.5 10.7 11.8 10.7Q11.1 10.7 10.6 10.8V10.2Q11.6 10 12 9.7Q12.5 9.3 12.7 8.5Q12.9 7.6 12.9 6.2V-7.6Q12.9 -8.7 12.7 -9.3Q12.5 -9.8 12 -10Q11.5 -10.2 10.6 -10.2V-10.8Q11.1 -10.8 11.8 -10.8Q12.5 -10.7 13.2 -10.7Q14 -10.7 14.6 -10.8Q15.3 -10.8 15.9 -10.8L27.7 3.7V-5.8Q27.7 -7.5 27.5 -8.4Q27.3 -9.3 26.7 -9.7Q26.1 -10.1 24.7 -10.2V-10.8Q25.3 -10.8 26.3 -10.8Q27.2 -10.7 28 -10.7Q28.8 -10.7 29.5 -10.8Q30.2 -10.8 30.7 -10.8ZM42.1 -10.8Q48.1 -10.8 51 -8.1Q53.9 -5.4 53.9 -0.3Q53.9 3.1 52.5 5.6Q51.1 8.1 48.3 9.4Q45.6 10.8 41.8 10.8Q41.3 10.8 40.5 10.8Q39.7 10.7 38.8 10.7Q38 10.7 37.3 10.7Q36 10.7 34.7 10.7Q33.4 10.7 32.6 10.8V10.2Q33.6 10.1 34.1 9.9Q34.6 9.8 34.7 9.2Q34.9 8.7 34.9 7.6V-7.6Q34.9 -8.7 34.7 -9.3Q34.6 -9.8 34.1 -10Q33.6 -10.2 32.6 -10.2V-10.8Q33.4 -10.8 34.7 -10.8Q36 -10.7 37.3 -10.7Q38.4 -10.8 39.7 -10.8Q41.1 -10.8 42.1 -10.8ZM42 -10.3Q40.6 -10.3 40.2 -9.8Q39.8 -9.2 39.8 -7.7V7.6Q39.8 9.2 40.2 9.7Q40.6 10.3 42.1 10.3Q44.6 10.3 46.1 9Q47.6 7.8 48.2 5.5Q48.9 3.2 48.9 -0.1Q48.9 -3.6 48.2 -5.8Q47.5 -8.1 46 -9.2Q44.5 -10.3 42 -10.3ZM65.6 -10.9 73.1 8.2Q73.5 9.3 74 9.7Q74.6 10.2 75 10.2V10.8Q74.1 10.7 72.8 10.7Q71.6 10.7 70.4 10.7Q68.9 10.7 67.7 10.7Q66.4 10.7 65.7 10.8V10.2Q67.3 10.1 67.7 9.7Q68.1 9.2 67.5 7.6L62.3 -6.6L62.8 -7.4L58.2 4.7Q57.5 6.4 57.4 7.5Q57.2 8.5 57.5 9.1Q57.8 9.7 58.5 9.9Q59.1 10.2 60.1 10.2V10.8Q59 10.7 58.1 10.7Q57.2 10.7 56.3 10.7Q55.6 10.7 55 10.7Q54.4 10.7 53.9 10.8V10.2Q54.6 10.1 55.3 9.4Q55.9 8.7 56.6 7L63.5 -10.9Q64 -10.9 64.6 -10.9Q65.2 -10.9 65.6 -10.9ZM67.8 2V2.6H58.7L59 2Z", transform:"translate(.7 .5)", fill:"#fff3cf", "fill-opacity":.7});
+  r(pl, "path", {d:"M-56.1 -10.8Q-56.3 -9.3 -56.3 -7.8Q-56.4 -6.4 -56.4 -5.6Q-56.4 -5 -56.3 -4.4Q-56.3 -3.7 -56.3 -3.3H-57Q-57.5 -5.9 -58.2 -7.4Q-59 -8.9 -60 -9.5Q-61 -10.1 -62.4 -10.1H-63.1V7.3Q-63.1 8.5 -62.9 9.2Q-62.6 9.8 -61.9 10Q-61.2 10.2 -59.9 10.2V10.8Q-60.8 10.8 -62.4 10.7Q-64 10.7 -65.7 10.7Q-67.4 10.7 -68.9 10.7Q-70.4 10.8 -71.3 10.8V10.2Q-69.9 10.2 -69.2 10Q-68.5 9.8 -68.2 9.2Q-68 8.5 -68 7.3V-10.1H-68.7Q-70.1 -10.1 -71.1 -9.5Q-72.2 -8.9 -72.9 -7.4Q-73.6 -5.9 -74.2 -3.3H-74.9Q-74.8 -3.7 -74.8 -4.4Q-74.8 -5 -74.8 -5.6Q-74.8 -6.4 -74.8 -7.8Q-74.9 -9.3 -75 -10.8Q-73.6 -10.8 -71.9 -10.8Q-70.3 -10.7 -68.6 -10.7Q-66.9 -10.7 -65.6 -10.7Q-64.2 -10.7 -62.5 -10.7Q-60.8 -10.7 -59.2 -10.8Q-57.5 -10.8 -56.1 -10.8ZM-46.7 -11.2Q-44.9 -11.2 -43.9 -10.8Q-42.9 -10.5 -42.2 -10Q-41.8 -9.8 -41.6 -9.7Q-41.4 -9.6 -41.2 -9.6Q-40.9 -9.6 -40.7 -9.9Q-40.6 -10.3 -40.5 -11H-39.8Q-39.8 -10.4 -39.9 -9.6Q-39.9 -8.8 -39.9 -7.4Q-39.9 -6.1 -39.9 -4H-40.6Q-40.8 -5.6 -41.4 -7.1Q-42 -8.6 -43.1 -9.5Q-44.2 -10.5 -45.8 -10.5Q-47.3 -10.5 -48.3 -9.7Q-49.2 -8.8 -49.2 -7.4Q-49.2 -6.2 -48.6 -5.3Q-48 -4.4 -46.8 -3.6Q-45.6 -2.8 -43.9 -1.6Q-42.5 -0.7 -41.3 0.3Q-40.2 1.2 -39.5 2.4Q-38.8 3.6 -38.8 5.3Q-38.8 7.3 -39.8 8.6Q-40.9 9.9 -42.6 10.6Q-44.3 11.2 -46.3 11.2Q-48.2 11.2 -49.4 10.9Q-50.5 10.5 -51.3 10.1Q-51.9 9.7 -52.3 9.7Q-52.6 9.7 -52.7 10Q-52.9 10.3 -53 11H-53.7Q-53.6 10.3 -53.6 9.3Q-53.6 8.3 -53.6 6.8Q-53.5 5.2 -53.5 2.8H-52.8Q-52.7 4.8 -52.2 6.5Q-51.6 8.3 -50.4 9.4Q-49.2 10.4 -47.3 10.4Q-46.2 10.4 -45.4 10.1Q-44.5 9.7 -44 8.9Q-43.5 8.1 -43.5 7Q-43.5 5.7 -44.1 4.8Q-44.7 3.8 -45.7 3Q-46.7 2.2 -48.1 1.3Q-49.5 0.4 -50.8 -0.6Q-52 -1.5 -52.8 -2.7Q-53.5 -4 -53.5 -5.6Q-53.5 -7.6 -52.6 -8.8Q-51.6 -10 -50 -10.6Q-48.4 -11.2 -46.7 -11.2ZM-29.3 -10.8Q-28.5 -10.8 -27.3 -10.8Q-26 -10.7 -24.7 -10.7Q-23.2 -10.7 -21.9 -10.8Q-20.5 -10.8 -19.9 -10.8Q-16.1 -10.8 -14.2 -9.5Q-12.3 -8.1 -12.3 -6Q-12.3 -4.9 -13 -3.8Q-13.6 -2.7 -15 -1.9Q-16.3 -1 -18.5 -0.6V-0.6Q-15.6 -0.4 -13.9 0.5Q-12.2 1.3 -11.5 2.5Q-10.8 3.6 -10.8 4.9Q-10.8 6.8 -11.8 8.1Q-12.8 9.4 -14.7 10.1Q-16.6 10.8 -19.2 10.8Q-19.9 10.8 -21.3 10.8Q-22.7 10.7 -24.6 10.7Q-26 10.7 -27.3 10.7Q-28.5 10.7 -29.3 10.8V10.2Q-28.4 10.1 -27.9 9.9Q-27.4 9.8 -27.2 9.2Q-27 8.7 -27 7.6V-7.6Q-27 -8.7 -27.2 -9.3Q-27.4 -9.8 -27.9 -10Q-28.4 -10.2 -29.3 -10.2ZM-20.3 -10.2Q-21.5 -10.2 -21.8 -9.7Q-22.2 -9.2 -22.2 -7.6V7.6Q-22.2 8.6 -22 9.2Q-21.9 9.7 -21.4 9.9Q-21 10.1 -20.1 10.1Q-17.9 10.1 -16.9 8.7Q-15.8 7.3 -15.8 4.8Q-15.8 2.4 -17 1.1Q-18.2 -0.2 -20.9 -0.2H-23.5Q-23.5 -0.2 -23.5 -0.4Q-23.5 -0.7 -23.5 -0.7H-20.9Q-19.4 -0.7 -18.7 -1.4Q-17.9 -2.1 -17.6 -3.2Q-17.3 -4.4 -17.3 -5.7Q-17.3 -7.9 -18 -9.1Q-18.7 -10.2 -20.3 -10.2ZM1 -10.9 8.4 8.2Q8.8 9.3 9.4 9.7Q9.9 10.2 10.3 10.2V10.8Q9.4 10.7 8.2 10.7Q6.9 10.7 5.7 10.7Q4.3 10.7 3 10.7Q1.8 10.7 1 10.8V10.2Q2.6 10.1 3 9.7Q3.4 9.2 2.8 7.6L-2.4 -6.6L-1.8 -7.4L-6.5 4.7Q-7.2 6.4 -7.3 7.5Q-7.4 8.5 -7.1 9.1Q-6.8 9.7 -6.2 9.9Q-5.5 10.2 -4.6 10.2V10.8Q-5.6 10.7 -6.5 10.7Q-7.5 10.7 -8.4 10.7Q-9.1 10.7 -9.7 10.7Q-10.3 10.7 -10.7 10.8V10.2Q-10.1 10.1 -9.4 9.4Q-8.7 8.7 -8.1 7L-1.1 -10.9Q-0.6 -10.9 -0.1 -10.9Q0.5 -10.9 1 -10.9ZM3.1 2V2.6H-6L-5.7 2ZM30.7 -10.8V-10.2Q29.7 -10.1 29.2 -9.7Q28.7 -9.3 28.6 -8.5Q28.4 -7.7 28.4 -6.2V10.9Q28 10.8 27.6 10.8Q27.3 10.8 26.8 10.9L13.6 -5.9V5.8Q13.6 7.5 13.8 8.4Q13.9 9.3 14.6 9.7Q15.2 10 16.5 10.2V10.8Q16 10.7 15 10.7Q14.1 10.7 13.2 10.7Q12.5 10.7 11.8 10.7Q11.1 10.7 10.6 10.8V10.2Q11.6 10 12 9.7Q12.5 9.3 12.7 8.5Q12.9 7.6 12.9 6.2V-7.6Q12.9 -8.7 12.7 -9.3Q12.5 -9.8 12 -10Q11.5 -10.2 10.6 -10.2V-10.8Q11.1 -10.8 11.8 -10.8Q12.5 -10.7 13.2 -10.7Q14 -10.7 14.6 -10.8Q15.3 -10.8 15.9 -10.8L27.7 3.7V-5.8Q27.7 -7.5 27.5 -8.4Q27.3 -9.3 26.7 -9.7Q26.1 -10.1 24.7 -10.2V-10.8Q25.3 -10.8 26.3 -10.8Q27.2 -10.7 28 -10.7Q28.8 -10.7 29.5 -10.8Q30.2 -10.8 30.7 -10.8ZM42.1 -10.8Q48.1 -10.8 51 -8.1Q53.9 -5.4 53.9 -0.3Q53.9 3.1 52.5 5.6Q51.1 8.1 48.3 9.4Q45.6 10.8 41.8 10.8Q41.3 10.8 40.5 10.8Q39.7 10.7 38.8 10.7Q38 10.7 37.3 10.7Q36 10.7 34.7 10.7Q33.4 10.7 32.6 10.8V10.2Q33.6 10.1 34.1 9.9Q34.6 9.8 34.7 9.2Q34.9 8.7 34.9 7.6V-7.6Q34.9 -8.7 34.7 -9.3Q34.6 -9.8 34.1 -10Q33.6 -10.2 32.6 -10.2V-10.8Q33.4 -10.8 34.7 -10.8Q36 -10.7 37.3 -10.7Q38.4 -10.8 39.7 -10.8Q41.1 -10.8 42.1 -10.8ZM42 -10.3Q40.6 -10.3 40.2 -9.8Q39.8 -9.2 39.8 -7.7V7.6Q39.8 9.2 40.2 9.7Q40.6 10.3 42.1 10.3Q44.6 10.3 46.1 9Q47.6 7.8 48.2 5.5Q48.9 3.2 48.9 -0.1Q48.9 -3.6 48.2 -5.8Q47.5 -8.1 46 -9.2Q44.5 -10.3 42 -10.3ZM65.6 -10.9 73.1 8.2Q73.5 9.3 74 9.7Q74.6 10.2 75 10.2V10.8Q74.1 10.7 72.8 10.7Q71.6 10.7 70.4 10.7Q68.9 10.7 67.7 10.7Q66.4 10.7 65.7 10.8V10.2Q67.3 10.1 67.7 9.7Q68.1 9.2 67.5 7.6L62.3 -6.6L62.8 -7.4L58.2 4.7Q57.5 6.4 57.4 7.5Q57.2 8.5 57.5 9.1Q57.8 9.7 58.5 9.9Q59.1 10.2 60.1 10.2V10.8Q59 10.7 58.1 10.7Q57.2 10.7 56.3 10.7Q55.6 10.7 55 10.7Q54.4 10.7 53.9 10.8V10.2Q54.6 10.1 55.3 9.4Q55.9 8.7 56.6 7L63.5 -10.9Q64 -10.9 64.6 -10.9Q65.2 -10.9 65.6 -10.9ZM67.8 2V2.6H58.7L59 2Z", transform:"translate(0 -.5)", fill:"#2b1a08"});
+}
+
+/* ---------- Gumbi ---------- */
+let gumbi = [];
+const poTipki = new Map(), drzani = new Map();
+let zaklep = false;
+const smer = () => zaklep ? 1 : 0;      // 0 = potisk, 1 = vlek
+
+function gumb(stars, x, y, oznaka, svetel, vrsta, toni, tipka){
+  const el = r(stars, "g", {class:"gumb" + (svetel ? " svetel" : "")});
+  r(el, "circle", {cx:x, cy:y, r:15.5, fill:"#000", "fill-opacity":.35});
+  r(el, "circle", {cx:x, cy:y, r:14, class:"k", fill:`url(#${svetel ? "gs" : "gt"})`});
+  const napis = r(el, "text", {x, y:y + 3.8}, "");
+  const g = {el, napis, oznaka, vrsta, imena:toni, tipka, ustavi:null,
+    toni:toni.map(t => vrsta === "mel" ? [midi(t)] : basToni(t))};
+  if (vrsta !== "mel" && toni[0][0] === toni[0][0].toLowerCase()) g.vrsta = "akord";
+  el._gumb = g; gumbi.push(g);
+  if (tipka) poTipki.set(tipka, g);
+}
+function postavi(){
+  const x = {A:78, B:107, C:136, S:165}, y0 = {A:170, B:155, C:172, S:219}, n = {A:0, B:0, C:0, S:0};
+  for (const v in OZNAKE) for (const o of OZNAKE[v]) {
+    const i = n[v]++;
+    gumb($("levo"), x[v], y0[v] + 31 * i, o, /^([ABC]5|S)$/.test(o), "mel", ["C4","C4"]);
+    Object.assign(gumbi[gumbi.length - 1], {r:v, i});
+  }
+  for (const o in BASI) {
+    const i = +o - 1;
+    gumb($("desno"), i < 6 ? 692 : 662, i < 6 ? 270 + 31*i : 285 + 31*(i-6), o, false, "bas", BASI[o]);
+  }
+}
+function uporabiZamik(){
+  for (const v of [...drzani.keys()]) spusti(v);
+  poTipki.clear();
+  for (const g of gumbi) if (g.r) {
+    const ima = g.r !== "S" || g.oznaka in tonS;
+    g.el.style.display = ima ? "" : "none";
+    if (!ima) { g.imena = ["", ""]; g.toni = [[], []]; g.tipka = null; continue; }
+    const z = ZAPOREDJA[g.r];
+    g.imena = z ? z.toni.split(" ")[z.prvi + g.i + zamik.toni[g.r]].split("/") : tonS[g.oznaka];
+    g.toni = g.imena.map(t => t ? [midi(t)] : []);
+    g.tipka = TIPKE[g.r][g.i + ({S:2, C:1}[g.r] || 0) + zamik.tipke[g.r]];
+    if (g.tipka) poTipki.set(g.tipka, g);
+  }
+  for (const t of ["IntlBackslash", "Backquote", "Digit1"]) if (!poTipki.has(t)) poTipki.set(t, gumbi.find(g => g.oznaka === "A0"));   // rezervne tipke za A0
+  if (!poTipki.has("Tab")) poTipki.set("Tab", gumbi.find(g => g.oznaka === "C0"));      // Tab vedno igra C0
+  try { localStorage.setItem("harmonika-zamik-5", JSON.stringify(zamik)); } catch (e) {}
+  osvezi();
+}
+function osvezi(){
+  const s = smer(), n = $("napis").value;
+  document.body.classList.toggle("vlek", s === 1);
+  $("smer").textContent = s ? "← Meh ven (vlek) →" : "→ Meh noter (potisk) ←";
+  for (const g of gumbi) g.napis.textContent = n === "oznaka" ? g.oznaka : n === "ton" ? imeVDuru(g.imena[s], g.vrsta === "mel") || "?" : n === "tipka" ? napisTipke(g.tipka) : "";
+}
+function vklopi(g){ const t = g.toni[smer()].map(m => m + dur().premik); g.ustavi = t.length ? zaigraj(t, g.vrsta) : () => {}; g.el.classList.add("igra"); }
+function izklopi(g){ if (g.ustavi) g.ustavi(); g.ustavi = null; g.el.classList.remove("igra"); }
+function pritisni(vir, g){
+  if (demoUre.length) demoUtihni();
+  if (drzani.get(vir) === g) return;
+  spusti(vir); drzani.set(vir, g);
+  if (!g.ustavi) { pripraviZvok(); vklopi(g); window.oddaj("d", g.oznaka); }
+}
+function spusti(vir){
+  const g = drzani.get(vir); if (!g) return;
+  drzani.delete(vir);
+  if (![...drzani.values()].includes(g)) { izklopi(g); window.oddaj("u", g.oznaka); }
+}
+function obrni(spremeni){
+  const prej = smer(); spremeni();
+  if (smer() === prej) return;
+  osvezi(); window.oddaj("m", smer());
+  for (const g of new Set(drzani.values())) { izklopi(g); vklopi(g); }
+}
+
+/* ---------- Vnos ---------- */
+addEventListener("keydown", e => {
+  if (window.gledam) return;
+  /* med igranjem so vse druge tipke izklopljene; ostanejo F5, F11, F12 ter Ctrl+R in Ctrl+C */
+  const igram = document.activeElement === document.body;
+  const pusti = e.metaKey || /^F(5|11|12)$/.test(e.code) || (e.ctrlKey && /^Key[RC]$/.test(e.code));
+  if (e.ctrlKey || e.altKey || e.metaKey) { if (!igram || pusti) return; e.preventDefault(); }
+  if (e.code === "Space" && document.activeElement === document.body) { e.preventDefault(); return; }   // preslednica ne dela nič (tudi strani ne premakne)
+  if (drzani.has("ShiftRight") && !e.shiftKey) spusti("ShiftRight");      // Windows včasih ne javi spusta desnega Shifta
+  if (e.key === "Shift" && e.code !== "ShiftRight") {        // en pritisk obrne meh
+    e.preventDefault();
+    if (!e.repeat) obrni(() => zaklep = !zaklep);
+    return;
+  }
+  const g = poTipki.get(e.code) || (e.key === "<" || e.key === ">" ? poTipki.get("IntlBackslash") : null); if (!g) { if (igram && !pusti) e.preventDefault(); return; }
+  if (e.code === "Tab" && document.activeElement !== document.body) return;      // v meniju Tab dela običajno
+  e.preventDefault();
+  if (!e.repeat) pritisni(e.code, g);
+});
+addEventListener("keyup", e => {
+  if (e.key === "Shift" && !e.shiftKey) spusti("ShiftRight");
+  if (e.key === "Alt" && document.activeElement === document.body) e.preventDefault();      // da se ne odpre meni brskalnika
+  spusti(e.code);
+});
+const podKazalcem = e => { const x = document.elementFromPoint(e.clientX, e.clientY), g = x && x.closest(".gumb"); return g ? g._gumb : null; };
+const prsti = new Set();
+$("harmonika").addEventListener("pointerdown", e => {
+  if (e.button || window.gledam) return;
+  const g = podKazalcem(e); if (!g) return;
+  e.preventDefault(); prsti.add(e.pointerId);
+  if (e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
+  pritisni("p" + e.pointerId, g);
+});
+addEventListener("pointermove", e => {
+  if (!prsti.has(e.pointerId)) return;
+  const g = podKazalcem(e); g ? pritisni("p" + e.pointerId, g) : spusti("p" + e.pointerId);
+});
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, e => { prsti.delete(e.pointerId); spusti("p" + e.pointerId); });
+$("harmonika").addEventListener("contextmenu", e => e.preventDefault());
+$("smer").addEventListener("click", e => { if (window.gledam) return; obrni(() => zaklep = !zaklep); e.currentTarget.blur(); });
+for (const x of document.querySelectorAll("summary")) x.addEventListener("click", () => x.blur());
+addEventListener("blur", () => { prsti.clear(); for (const v of [...drzani.keys()]) spusti(v); });
+$("uglasitev").addEventListener("change", e => {
+  for (const v of [...drzani.keys()]) spusti(v);
+  try { localStorage.setItem("harmonika-uglasitev", e.target.value); } catch (x) {}
+  e.target.blur(); osvezi(); tabelaS();
+});
+$("napis").addEventListener("change", e => { osvezi(); e.target.blur(); });
+for (const [naslov, ali] of [["Moja frajtonarica", Z => Z.vz === "moja"]]) {
+  const sk = document.createElement("optgroup"); sk.label = naslov;
+  for (const k in ZVOKI) if (ali(ZVOKI[k])) sk.append(new Option(ZVOKI[k].ime, k));
+  $("zvok").append(sk);
+}
+$("zvok").value = "mojaB";                              // privzeti zvok
+try { const k = localStorage.getItem("harmonika-zvok-10"); if (k in ZVOKI) $("zvok").value = k; } catch (e) {}
+const nabori = () => { const Z = ZVOKI[$("zvok").value]; return Z.vz ? Promise.all((Z.vz === "moja" ? ["moja", "mojspust", "melA", "melbas"] : Z.vz === "melA" ? ["melA", "melB", "melbas"] : ["suha", Z.vz, ...(Z.spust ? ["spust"] : [])]).map(naloziVzorce)).catch(() => {}) : Promise.resolve(); };
+addEventListener("load", nabori);
+$("zvok").addEventListener("change", e => {
+  try { localStorage.setItem("harmonika-zvok-10", e.target.value); } catch (x) {}
+  e.target.blur(); pripraviZvok();
+  demo();                                               // kratek preizkus
+});
+let demoUre = [], demoSt = 0;
+function demoUtihni(){ demoSt++; for (const u of demoUre) { clearTimeout(u.t); if (u.stoj) u.stoj(); u.stoj = null; } demoUre = []; }
+async function demo(){                    // kratek polkast preizkus: bas, akord in razloženi toni
+  demoUtihni(); pripraviZvok(); const moj = demoSt; await nabori(); if (moj !== demoSt) return;
+  const d = dur().premik, o = 170, mt = [[65,69],[69,72],[72,77],[69,72],[70,74],[67,70],[64,67],[60,64],[65,69]];
+  const igra = (toni, vrsta, zac, dol) => { const u = {}; demoUre.push(u);
+    u.t = setTimeout(() => { u.stoj = zaigraj(toni.map(m => m + d), vrsta); u.t = setTimeout(() => { if (u.stoj) u.stoj(); u.stoj = null; }, dol); }, 60 + zac); };
+  mt.forEach((t, i) => igra(t, "mel", i * o, i === 8 ? 800 : o - 25));
+  [["F",0],["f",1],["C",2],["f",3],["C",4],["c",5],["G",6],["c",7],["F",8]].forEach(([b, i]) => igra(basToni(b), b === b.toUpperCase() ? "bas" : "akord", i * o, i === 8 ? 700 : 110));
+}
+const zvokKorak = k => { const s = $("zvok"), n = s.options.length; s.selectedIndex = (s.selectedIndex + k + n) % n; s.dispatchEvent(new Event("change")); };
+$("zvokNazaj").addEventListener("click", e => { zvokKorak(-1); e.currentTarget.blur(); });
+$("zvokNaprej").addEventListener("click", e => { zvokKorak(1); e.currentTarget.blur(); });
+$("zvokPredvajaj").addEventListener("click", e => { demo(); e.currentTarget.blur(); });
+const DRSNIKI = [...document.querySelectorAll("#barva input")];
+try { let h = JSON.parse(localStorage.getItem("harmonika-barva-2")); if (!h) { h = JSON.parse(localStorage.getItem("harmonika-barva")); if (h) h.odmev = 0; }
+  if (h && h.klik === undefined) h.klik = 2;
+  if (h && h.odziv === undefined) h.odziv = 8; for (const d of DRSNIKI) if (h && Number.isFinite(+h[d.id]) && h[d.id] !== "") d.value = h[d.id]; } catch (e) {}
+const shraniBarvo = () => { try { localStorage.setItem("harmonika-barva-2", JSON.stringify(Object.fromEntries(DRSNIKI.map(d => [d.id, d.value])))); } catch (e) {} };
+for (const d of DRSNIKI) {
+  d.addEventListener("input", nastaviBarvo);
+  d.addEventListener("change", () => {
+    shraniBarvo(); d.blur(); pripraviZvok();
+    if (d.id === "mocBasa") { const b = gumbi.find(g => g.oznaka === "5"); const u = zaigraj(b.toni[0].map(m => m + dur().premik), "bas"); setTimeout(u, 700); }
+    else poskusi("C5");
+  });
+}
+$("barvaNazaj").addEventListener("click", e => { for (const d of DRSNIKI) d.value = d.defaultValue; nastaviBarvo(); shraniBarvo(); e.target.blur(); poskusi("C5"); });
+nastaviBarvo();
+for (const id of ["glasMel", "glasBas"]) { $(id).addEventListener("input", nastaviGlasnost); $(id).addEventListener("change", e => e.target.blur()); }
+
+try {
+  let h = JSON.parse(localStorage.getItem("harmonika-zamik-5"));
+  if (!h) { h = JSON.parse(localStorage.getItem("harmonika-zamik-4")); if (h) h.tipke.C = Math.max(-2, h.tipke.C - 1); }  // +1 je zdaj privzeto
+  for (const k in zamik) for (const v in zamik[k]) { const n = h && h[k] && h[k][v]; if (Number.isInteger(n) && Math.abs(n) <= 2) zamik[k][v] = n; }
+} catch (e) {}
+/* ---------- Urejanje vrste S ---------- */
+const POLTONI = ["C","Cis","D","Es","E","F","Fis","G","As","A","B","H"];
+const imeMidi = m => POLTONI[m % 12] + (Math.floor(m / 12) - 1);
+const modeli = JSON.parse(JSON.stringify(MODELI));
+for (const m in modeli) $("model").add(new Option(m, m));
+try {
+  const veljaven = t => typeof t === "string" && /^(C|Cis|D|Es|E|F|Fis|G|As|A|B|H)[1-8]$/.test(t);
+  const vnesi = (cilj, h) => { for (const o in cilj) for (const k of [0, 1]) if (h && h[o] && veljaven(h[o][k])) cilj[o][k] = h[o][k]; };
+  const h = JSON.parse(localStorage.getItem("harmonika-modeli"));
+  if (h) for (const m in modeli) vnesi(modeli[m], h[m]);
+  else vnesi(modeli["Klavžar"], JSON.parse(localStorage.getItem("harmonika-s-1")));      // tvoje dosedanje nastavitve
+  const m = localStorage.getItem("harmonika-model"); if (m in modeli) $("model").value = m;
+} catch (e) {}
+let tonS = modeli[$("model").value];
+function shraniModele(){ try { localStorage.setItem("harmonika-modeli", JSON.stringify(modeli)); } catch (e) {} }
+$("model").addEventListener("change", e => {
+  tonS = modeli[e.target.value];
+  try { localStorage.setItem("harmonika-model", e.target.value); } catch (x) {}
+  e.target.blur(); uporabiZamik(); tabelaS();
+});
+function izpisS(){                        // za kopiranje; vedno v uglasitvi C-F-B
+  const prvi = gumbi.find(g => g.r === "S" && g.tipka); if (prvi) $("prvaS").textContent = napisTipke(prvi.tipka);
+  $("modelIme").textContent = $("model").value;
+  $("izpisS").textContent = $("model").value + " (C-F-B, noter/ven): " + Object.entries(tonS).map(([o, t]) => `${o} ${t[0] || "?"}/${t[1] || "?"}`).join(", ");
+}
+let ustaviPoskus = null, uraPoskus = 0;
+function poskusi(t, premik = 0){
+  pripraviZvok(); clearTimeout(uraPoskus); if (ustaviPoskus) ustaviPoskus();
+  ustaviPoskus = zaigraj([midi(t) + premik], "mel");
+  uraPoskus = setTimeout(() => { ustaviPoskus(); ustaviPoskus = null; }, 700);
+}
+function tabelaS(){
+  izpisS();
+  const T = $("tabelaS"); T.replaceChildren();
+  const dodaj = (vsebina, stars = T, ime = "b") => { const e = document.createElement(ime); e.textContent = vsebina; stars.append(e); return e; };
+  for (const x of ["Gumb", "Noter (potisk)", "Ven (vlek)"]) dodaj(x);
+  for (const o in tonS) {
+    dodaj(o);
+    for (const k of [0, 1]) {
+      const c = dodaj("", T, "span"), smerIme = k ? "ven" : "noter";
+      const minus = dodaj("−", c, "button"), ime = dodaj(imeVDuru(tonS[o][k], true) || "?", c, "button"), plus = dodaj("+", c, "button");
+      ime.className = "ime"; ime.setAttribute("aria-label", `${o} ${smerIme}, poslušaj`);
+      minus.setAttribute("aria-label", `${o} ${smerIme}, pol tona nižje`); plus.setAttribute("aria-label", `${o} ${smerIme}, pol tona višje`);
+      const premik = d => {
+        const t = tonS[o][k] ? Math.max(36, Math.min(96, midi(tonS[o][k]) + d)) : 72;   // prazen začne na C5
+        tonS[o][k] = imeMidi(t); ime.textContent = imeVDuru(tonS[o][k], true);
+        shraniModele(); izpisS();
+        uporabiZamik(); poskusi(tonS[o][k], dur().premik);
+      };
+      for (const [b, f] of [[minus, () => premik(-1)], [plus, () => premik(1)], [ime, () => tonS[o][k] ? poskusi(tonS[o][k], dur().premik) : premik(0)]])
+        { b.type = "button"; b.addEventListener("click", () => { f(); b.blur(); }); }
+    }
+  }
+}
+narisi(); postavi(); uporabiZamik(); tabelaS();
+</script>
+<!-- Melodija: lastni posnetki. Basi in akordi: La Melodiosa 1.0, Petri Pohjanmies 2026, CC BY, obrezano in zankano (vzorci.json) -->
+<script src="peerjs.min.js"></script>
+<script src="v-zivo.js"></script>
+</body>
+</html>
