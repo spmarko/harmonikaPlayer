@@ -14,10 +14,8 @@ Izdelal M.V. (1. demo verzija)
 ## Kako dela
 
 - Prenašajo se samo pritiski gumbov, smer meha in nastavitve, ne zvok. Zvok zaigra gledalčeva stran.
-- Povezava gre neposredno med brskalniki (WebRTC, knjižnica PeerJS). Javni strežnik PeerJS ju samo poveže.
-- Ker je povezava neposredna, si igralec in gledalci lahko vidijo naslov IP.
-- V strogih službenih omrežjih WebRTC včasih ne dela.
-- Svoj strežnik PeerJS nastaviš z `window.PEER_MOZNOSTI = {host, port, path}` pred `v-zivo.js`.
+- Pritiski gumbov gredo prek Supabase Realtime (varna spletna povezava). Zvok zaigra harmonika pri gledalcu.
+- Naslov projekta in **javni** ključ Supabase vpišeš v `nastavitve.js`. Brez njiju je prenos v živo skrit. Tajnega ključa ne vpisuj nikoli.
 
 ## Datoteke
 
@@ -26,7 +24,7 @@ Izdelal M.V. (1. demo verzija)
 | `index.html` | harmonika |
 | `v-zivo.js` | prenos v živo |
 | `vzorci.json` | zvoki |
-| `peerjs.min.js` | PeerJS 1.5.5, licenca MIT |
+| `nastavitve.js` | naslov in javni ključ projekta Supabase |
 
 ## Viri zvokov
 
