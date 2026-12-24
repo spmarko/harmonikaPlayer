@@ -6,8 +6,8 @@
   const vklopljen = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(N.url || "") && !!N.kljuc || !!N.preizkus;
 
   /* ===== Kanal (protokol Phoenix, ki ga uporablja Supabase Realtime) ===== */
-  function odpriKanal(koda, {odprt, sporocilo, zaprt}){
-    const tema = "realtime:frajton404-" + koda;
+  function odpriKanal(koda, {odprt, sporocilo, zaprt, gor}){
+    const tema = "realtime:frajton404-" + koda, temaGor = tema + "-g";
     const naslov = N.preizkus || N.url.replace(/\/$/, "").replace("https", "wss") + "/realtime/v1/websocket?vsn=1.0.0&apikey=" + encodeURIComponent(N.kljuc);
     let ws, st = 0, utrip = 0, konec = false, pridruzen = false, poskusov = 0;
     const p = (event, payload, topic = tema) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({topic, event, payload, ref:String(++st), join_ref:"1"})); };
@@ -15,11 +15,14 @@
       pridruzen = false; ws = new WebSocket(naslov);
       const tale = ws, cas = setTimeout(() => { if (!pridruzen) tale.close(); }, 10000);
       ws.onopen = () => {
-        p("phx_join", {config:{broadcast:{ack:false, self:false}, presence:{key:"", enabled:false}, postgres_changes:[], private:false}});
+        const vstop = {config:{broadcast:{ack:false, self:false}, presence:{key:"", enabled:false}, postgres_changes:[], private:false}};
+        if (gor) p("phx_join", vstop, temaGor);                      // sem pišejo gledalci, bere samo harmonikar
+        p("phx_join", vstop);
         clearInterval(utrip); utrip = setInterval(() => p("heartbeat", {}, "phoenix"), 20000);
       };
       ws.onmessage = e => {
         let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+        if (gor && m.topic === temaGor && m.event === "broadcast" && m.payload && m.payload.event === "h") { sporocilo(m.payload.payload); return; }
         if (m.topic !== tema) return;
         if (m.event === "phx_reply" && !pridruzen) {
           if (m.payload && m.payload.status === "ok") { pridruzen = true; poskusov = 0; clearTimeout(cas); odprt(); }
@@ -34,6 +37,17 @@
       poslji: v => { if (pridruzen) p("broadcast", {type:"broadcast", event:"h", payload:v}); },
       zapri: () => { konec = true; p("phx_leave", {}); setTimeout(() => ws.close(), 200); }
     };
+  }
+  /* Gledalec -> harmonikar: navaden zahtevek HTTP, da ga ne dobijo še vsi drugi gledalci. */
+  const naslovGor = N.preizkusGor || (N.url || "").replace(/\/$/, "") + "/realtime/v1/api/broadcast";
+  const posljiGor = (koda, v) => fetch(naslovGor, {method:"POST", keepalive:true, headers:{"Content-Type":"application/json", apikey:N.kljuc || ""},
+    body:JSON.stringify({messages:[{topic:"frajton404-" + koda + "-g", event:"h", payload:v, private:false}]})}).then(r => { if (!r.ok) throw new Error(r.status); });
+  const ODZIVI = ["👏", "🍺", "❤️"], NAPRAVE = {t:"📱 telefon", r:"💻 računalnik"};
+  function poletiOdziv(i){                                        // znak poleti čez harmoniko
+    if (document.querySelectorAll(".odziv").length > 40) return;
+    const o = el("span", {className:"odziv", textContent:ODZIVI[i], ariaHidden:"true"});
+    o.style.left = 12 + Math.random() * 76 + "vw"; o.style.setProperty("--x", Math.round(Math.random() * 120 - 60) + "px");
+    o.onanimationend = () => o.remove(); setTimeout(() => o.remove(), 4000); document.body.append(o);
   }
   const el = (ime, lastnosti = {}, ...otroci) => { const e = Object.assign(document.createElement(ime), lastnosti); e.append(...otroci); return e; };
   const naKodo = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
@@ -54,11 +68,32 @@
   const zdajMs = () => Math.round(performance.now());
   const izprazni = () => { clearTimeout(izpust); izpust = 0; if (vrsta.length && kanal) kanal.poslji({b:vrsta.splice(0), i:razmik(), g:gledalci.size}); };
   function poslji(m, takoj){ if (!kanal) return; m.t = zdajMs(); vrsta.push(m); if (takoj) izprazni(); else if (!izpust) izpust = setTimeout(izprazni, razmik()); }
-  function stej(){ const zdaj = performance.now(); for (const [k, t] of gledalci) if (zdaj - t > 2.5 * oglas(gledalci.size) + 5000) gledalci.delete(k); const s = $("zivoStevilo"); if (s) s.textContent = "Gledalcev: " + gledalci.size; }
+  function stej(){ const zdaj = performance.now(); for (const [k, g] of gledalci) if (zdaj - g.t > 2.5 * oglas(gledalci.size) + 5000) gledalci.delete(k); const s = $("zivoStevilo"); if (s) s.textContent = "Gledalcev: " + gledalci.size + (odprtSeznam ? " ▴" : " ▾"); izpisiSeznam(); }
+  let odprtSeznam = true, gost = 0, prisli = [], obvesti = 0;
+  function izpisiSeznam(){
+    const d = $("zivoSeznam"); if (!d) return; d.hidden = !odprtSeznam; if (!odprtSeznam) return;
+    if (!gledalci.size) { d.replaceChildren(el("p", {textContent:"Zaenkrat ne gleda nihče. Pošlji povezavo!"})); return; }
+    const zdaj = performance.now(), cas = ms => ms < 60000 ? "pravkar" : ms < 3600000 ? Math.floor(ms / 60000) + " min" : Math.floor(ms / 3600000) + " h " + Math.floor(ms % 3600000 / 60000) + " min";
+    const t = el("table");
+    for (const g of [...gledalci.values()].slice(0, 100)) {
+      const n = el("td", {textContent:g.n === "t" ? "📱" : "💻", title:NAPRAVE[g.n] || ""});
+      t.append(el("tr", {}, n, el("td", {textContent:g.ime || "Gost " + g.st}), el("td", {textContent:cas(zdaj - g.od) + (g.zvok ? "" : " 🔇"), title:g.zvok ? "" : "Še ni vklopil zvoka"})));
+    }
+    d.replaceChildren(el("b", {textContent:"Gleda te: " + gledalci.size}), t); if (gledalci.size > 100) d.append(el("p", {textContent:"in še " + (gledalci.size - 100)}));
+  }
+  function prisel(ime){
+    prisli.push(ime); if (obvesti) return;
+    obvesti = setTimeout(() => {
+      const p = prisli.splice(0); obvesti = 0; document.querySelector(".prisel")?.remove();
+      const o = el("div", {className:"prisel", textContent:p.length === 1 ? p[0] + " gleda 👋" : p[0] + " in še " + (p.length - 1) + " 👋"}); o.setAttribute("role", "status");
+      document.body.append(o); setTimeout(() => o.remove(), 3500);
+    }, 700);
+  }
+  const cistoIme = i => typeof i === "string" ? i.replace(/[\p{C}\s]+/gu, " ").trim().slice(0, 24).trim() : "";
   function koncaj(){
     window.oddaj = () => {}; clearInterval(utrip);
     if (kanal) { poslji({e:"k"}, true); kanal.zapri(); kanal = null; }
-    gledalci.clear(); zacetniGumb();
+    gledalci.clear(); odprtSeznam = true; gost = 0; zacetniGumb();
   }
   function zacni(){
     let koda; try { koda = localStorage.getItem("harmonika-zivo"); } catch (e) {}
@@ -66,10 +101,18 @@
     try { localStorage.setItem("harmonika-zivo", koda); } catch (e) {}
     vrstica.replaceChildren(el("span", {id:"zivoCaka", textContent:"Povezujem …"}));
     kanal = odpriKanal(koda, {
+      gor: true,
       odprt: () => { if (!$("zivoStevilo")) vZivo(koda); poslji({e:"s", za:"vsi", ...stanje()}, true); },
       sporocilo: v => {
         if (!v || !/^[a-z0-9]{10}$/.test(v.hej || "") || (gledalci.size > 500 && !gledalci.has(v.hej))) return;
-        const nov = !gledalci.has(v.hej) || v.nov; gledalci.set(v.hej, performance.now()); stej();
+        if (v.adijo) { gledalci.delete(v.hej); stej(); return; }
+        const zdaj = performance.now(), nov = !gledalci.has(v.hej) || v.nov;
+        const g = gledalci.get(v.hej) || {od:zdaj, st:++gost, zvok:false}; g.t = zdaj; gledalci.set(v.hej, g);
+        if (v.ime !== undefined) g.ime = cistoIme(v.ime);
+        if (v.n === "t" || v.n === "r") g.n = v.n;
+        if (v.z === true && !g.zvok) { g.zvok = true; prisel(g.ime || "Gost " + g.st); }
+        if (Array.isArray(v.o)) ODZIVI.forEach((_, i) => { for (let n = Math.min(8, Number(v.o[i]) || 0); n >= 1; n--) setTimeout(() => poletiOdziv(i), Math.random() * 900); });
+        stej();
         if (nov) { novi.add(v.hej); if (!caka) caka = setTimeout(() => { caka = 0; izprazni(); poslji({e:"s", za:[...novi], ...stanje()}, true); novi.clear(); }, 1200); }
       },
       zaprt: n => { const c = $("zivoCaka"); if (c && n >= 3) { kanal.zapri(); kanal = null; zacetniGumb("Povezava s strežnikom ni uspela. Preveri internet in poskusi znova."); } }
@@ -81,7 +124,9 @@
     const kopiraj = el("button", {type:"button", textContent:"Kopiraj povezavo"});
     kopiraj.onclick = async () => { try { await navigator.clipboard.writeText(naslov); kopiraj.textContent = "Kopirano"; } catch (e) { polje.select(); } setTimeout(() => kopiraj.textContent = "Kopiraj povezavo", 1800); kopiraj.blur(); };
     const konec = el("button", {type:"button", textContent:"Končaj"}); konec.onclick = () => koncaj();
-    vrstica.replaceChildren(el("b", {className:"rdece", textContent:"● V ŽIVO"}), el("span", {id:"zivoStevilo"}), polje, kopiraj, konec);
+    const stevec = el("button", {type:"button", id:"zivoStevilo", title:"Pokaži, kdo gleda"});
+    stevec.onclick = () => { odprtSeznam = !odprtSeznam; stevec.setAttribute("aria-expanded", odprtSeznam); stej(); stevec.blur(); };
+    vrstica.replaceChildren(el("b", {className:"rdece", textContent:"● V ŽIVO"}), stevec, polje, kopiraj, konec, el("div", {id:"zivoSeznam", hidden:true}));
     polje.onfocus = () => polje.select(); polje.onkeydown = e => e.stopPropagation();
     stej();
     window.oddaj = (e, v) => poslji({e, v});
@@ -101,11 +146,30 @@
     window.gledam = true; document.body.classList.add("gledam");
     const napis = el("span", {id:"zivoNapis", textContent:"Povezujem …"});
     const nazaj = el("button", {type:"button", textContent:"Igraj sam"}); nazaj.onclick = () => { location.hash = ""; };
-    vrstica.replaceChildren(el("b", {className:"rdece", textContent:"● Gledaš v živo"}), napis, nazaj);
-    const zvok = el("button", {type:"button", id:"zivoZvok", textContent:"Klikni za zvok"});
-    zvok.onclick = () => { pripraviZvok(); zvok.remove(); }; document.body.append(zvok);
+    const klikni = [0, 0, 0]; let posiljam = 0;
+    const odzivi = el("span", {id:"zivoOdzivi", hidden:true}, ...ODZIVI.map((o, i) => { const b = el("button", {type:"button", textContent:o, ariaLabel:["Zaploskaj", "Na zdravje", "Srček"][i]}); b.onclick = () => {
+      if (!povezan) return; poletiOdziv(i); klikni[i] = Math.min(8, klikni[i] + 1);
+      if (!posiljam) posiljam = setTimeout(() => { posiljam = 0; gor({o:klikni.splice(0, 3, 0, 0, 0)}); }, Math.max(1200, stevilo * 60));
+    }; return b; }));
+    vrstica.replaceChildren(el("b", {className:"rdece", textContent:"● Gledaš v živo"}), napis, odzivi, nazaj);
+    const ime = el("input", {id:"zivoIme", maxLength:24, placeholder:"Tvoje ime (po želji)", ariaLabel:"Tvoje ime (po želji)", autocomplete:"off"});
+    try { ime.value = localStorage.getItem("harmonika-ime") || ""; } catch (e) {}
+    const vhod = el("form", {id:"zivoVhod"}, ime, el("small", {textContent:"Ime se pokaže harmonikarju. Lahko pustiš prazno."}), el("button", {id:"zivoZvok", textContent:"Klikni za zvok"}));
+    vhod.onsubmit = e => {
+      e.preventDefault(); pripraviZvok(); vhod.remove(); odzivi.hidden = false; mojeIme = ime.value.trim(); zZvokom = true;
+      try { localStorage.setItem("harmonika-ime", mojeIme); } catch (e) {}
+      gor({});
+    };
+    document.body.append(vhod);
 
-    const jaz = naKodo(); let osnova = Infinity, zadnji = 0, zadnjic = 0, povezan = false, konec = false, k = null, zaloga = ZAMIK, stevilo = 0, zadnjiHej = 0;
+    const jaz = naKodo(); let osnova = Infinity, zadnji = 0, zadnjic = 0, povezan = false, konec = false, k = null, zaloga = ZAMIK, stevilo = 0, zadnjiHej = 0, mojeIme = "", zZvokom = false, napak = 0;
+    const naprava = matchMedia("(pointer: coarse)").matches ? "t" : "r";
+    const gor = v => {                                         // če zahtevek ne gre skozi, pošlji po skupnem kanalu
+      const s = {hej:jaz, n:naprava, z:zZvokom, ime:mojeIme, ...v};
+      if (napak > 2) { k.poslji(s); return; }
+      posljiGor(koda, s).then(() => napak = 0, () => { napak++; k.poslji(s); });
+    };
+    const redno = () => napak ? oglas(stevilo) : Math.max(10000, stevilo * 400);
     const vsiGor = () => { for (const v of [...drzani.keys()]) spusti(v); };
     const poOznaki = o => gumbi.find(g => g.oznaka === o);
     function uporabi(m){                                       // podatki so od drugod: uporabi samo veljavne
@@ -127,12 +191,13 @@
     function prejmi(m){
       if (!m || typeof m !== "object" || !Number.isFinite(m.t)) return;
       const zdaj = performance.now(); zadnjic = zdaj; osnova = Math.min(osnova, zdaj - m.t);
-      if (m.e === "s") { if (m.za !== "vsi" && !(Array.isArray(m.za) && m.za.includes(jaz))) return; if (m.za === "vsi") zadnjiHej = performance.now() - oglas(stevilo) + Math.random() * 15000; povezan = true; konec = false; zadnji = 0; napis.textContent = "Povezano. Uživaj!"; }
+      if (m.e === "s") { if (m.za !== "vsi" && !(Array.isArray(m.za) && m.za.includes(jaz))) return; if (m.za === "vsi") zadnjiHej = performance.now() - redno() + Math.random() * 8000; povezan = true; konec = false; zadnji = 0; napis.textContent = "Povezano. Uživaj!"; }
       if (m.e === "p" || !povezan) return;
       zadnji = Math.max(zadnji, osnova + m.t + zaloga, zdaj);
       setTimeout(() => izvedi(m), zadnji - zdaj);
     }
-    const hej = nov => { const z = performance.now(); if (z - zadnjiHej < (nov === "caka" ? 60000 : nov ? 4000 : oglas(stevilo))) return; zadnjiHej = z; k.poslji({hej:jaz, nov:!!nov}); };
+    const hej = nov => { const z = performance.now(); if (z - zadnjiHej < (nov === "caka" ? 60000 : nov ? 4000 : redno())) return; zadnjiHej = z; gor({nov:!!nov}); };
+    addEventListener("pagehide", () => gor({adijo:true}));
     k = odpriKanal(koda, {
       odprt: () => { osnova = Infinity; povezan = false; if (!konec) napis.textContent = "Harmonikar še ne igra. Čakam …"; zadnjiHej = -1e9; hej(true); },
       sporocilo: v => {
