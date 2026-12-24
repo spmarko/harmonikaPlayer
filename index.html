@@ -158,7 +158,7 @@ const ZAPOREDJA = {
    Gumb, ki ga model nima (npr. S000 pri Goterju), izpusti in ne bo narisan. Nov model dodaš tako, da kopiraš vrstico in spremeniš ime. */
 const MODELI = {
   "Klavžar": {S000:["Cis4","As4"], S00:["As4","Fis4"], S0:["Fis4","Cis4"], S:["Es5","Cis5"], S1:["Fis5","As5"], S2:["Cis5","Fis5"], S3:["As5","Cis6"]},
-  "Goter":   {S00:["",""], S0:["",""], S:["Es5","Cis5"], S1:["Fis5","Cis4"], S2:["",""], S3:["",""]},
+  "Goter":   {S00:["Es4","Fis5"], S0:["As4","Fis4"], S:["Es5","Cis4"], S1:["Fis4","As5"], S2:["Fis5","As4"], S3:["Cis5","Cis5"]},
   "Po meri": {S000:["",""], S00:["",""], S0:["",""], S:["Es5","Cis5"], S1:["Fis5","Cis4"], S2:["",""], S3:["",""]}
 };
 const OZNAKE = {
@@ -334,9 +334,9 @@ function zacetki(buf){
 async function naloziVzorce(ime){
   if (vzorci[ime]) return;
   vzorci[ime] = [];
-  naloziVzorce.podatki = await (naloziVzorce.prenos = naloziVzorce.prenos || fetch("vzorci.json").then(r => r.json()));
+  naloziVzorce.podatki = await (naloziVzorce.prenos = naloziVzorce.prenos || fetch("vzorci.json?2").then(r => r.json()));
   const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, od = new O(1, 44100, 44100);
-  const seznam = await Promise.all(Object.entries(naloziVzorce.podatki[ime]).map(async ([m, [a, b, d, c]]) => {
+  const seznam = await Promise.all(Object.entries(naloziVzorce.podatki[ime] || {}).map(async ([m, [a, b, d, c]]) => {
     const niz = atob(d), z = new Uint8Array(niz.length);
     for (let i = 0; i < z.length; i++) z[i] = niz.charCodeAt(i);
     const buf = await new Promise((da, ne) => od.decodeAudioData(z.buffer, da, ne));
@@ -408,10 +408,12 @@ function zaigrajVzorec(toni, vrsta, Z, nabor){
 }
 
 /* Zaigra seznam tonov; vrne funkcijo za ustavitev. */
-function zaigraj(toni, vrsta){
+function zaigraj(toni, vrsta, polton){
   const jeMel = vrsta === "mel", kljuc = $("zvok").value, Z = ZVOKI[kljuc];
   if (Z.vz) {                              // basi vedno iz čistega nabora
     const nabor = vzorci[jeMel ? Z.vz : Z.vz === "moja" || Z.vz === "melA" ? (vrsta === "akord" ? "melA" : "melbas") : Z.vz === "hohner" && vrsta === "akord" ? "hohner" : "suha"];
+    /* poltoni imajo še svoje posnetke z iste harmonike; ORIGINAL ostane nedotaknjen */
+    if (polton && Z.vz === "moja" && Z.odziv !== -1 && nabor && nabor.length && vzorci.mojaS) return zaigrajVzorec(toni, vrsta, Z, [...vzorci.mojaS, ...nabor]);
     if (nabor && nabor.length) return zaigrajVzorec(toni, vrsta, Z, nabor);
     return zaigrajUmetno(toni, vrsta, "frajtonarica");      // dokler se posnetki še nalagajo
   }
@@ -609,7 +611,7 @@ function osvezi(){
   $("smer").textContent = s ? "← Meh ven (vlek) →" : "→ Meh noter (potisk) ←";
   for (const g of gumbi) g.napis.textContent = n === "oznaka" ? g.oznaka : n === "ton" ? imeVDuru(g.imena[s], g.vrsta === "mel") || "?" : n === "tipka" ? napisTipke(g.tipka) : "";
 }
-function vklopi(g){ const t = g.toni[smer()].map(m => m + dur().premik); g.ustavi = t.length ? zaigraj(t, g.vrsta) : () => {}; g.el.classList.add("igra"); if (window.naPritisk) naPritisk(); }
+function vklopi(g){ const t = g.toni[smer()].map(m => m + dur().premik); g.ustavi = t.length ? zaigraj(t, g.vrsta, g.r === "S") : () => {}; g.el.classList.add("igra"); if (window.naPritisk) naPritisk(); }
 function izklopi(g){ if (g.ustavi) g.ustavi(); g.ustavi = null; g.el.classList.remove("igra"); if (window.naPritisk) naPritisk(); }
 function pritisni(vir, g){
   if (demoUre.length) demoUtihni();
@@ -684,7 +686,7 @@ for (const [naslov, ali] of [["Moja frajtonarica", Z => Z.vz === "moja"]]) {
 }
 $("zvok").value = "mojaB";                              // privzeti zvok
 try { const k = localStorage.getItem("harmonika-zvok-10"); if (k in ZVOKI) $("zvok").value = k; } catch (e) {}
-const nabori = () => { const Z = ZVOKI[$("zvok").value]; return Z.vz ? Promise.all((Z.vz === "moja" ? ["moja", "mojspust", "melA", "melbas"] : Z.vz === "melA" ? ["melA", "melB", "melbas"] : ["suha", Z.vz, ...(Z.spust ? ["spust"] : [])]).map(naloziVzorce)).catch(() => {}) : Promise.resolve(); };
+const nabori = () => { const Z = ZVOKI[$("zvok").value]; return Z.vz ? Promise.all((Z.vz === "moja" ? ["moja", "mojaS", "mojspust", "melA", "melbas"] : Z.vz === "melA" ? ["melA", "melB", "melbas"] : ["suha", Z.vz, ...(Z.spust ? ["spust"] : [])]).map(naloziVzorce)).catch(() => {}) : Promise.resolve(); };
 addEventListener("load", nabori);
 $("zvok").addEventListener("change", e => {
   try { localStorage.setItem("harmonika-zvok-10", e.target.value); } catch (x) {}
@@ -732,13 +734,14 @@ const POLTONI = ["C","Cis","D","Es","E","F","Fis","G","As","A","B","H"];
 const imeMidi = m => POLTONI[m % 12] + (Math.floor(m / 12) - 1);
 const modeli = JSON.parse(JSON.stringify(MODELI));
 for (const m in modeli) $("model").add(new Option(m, m));
+$("model").value = "Goter";
 try {
   const veljaven = t => typeof t === "string" && /^(C|Cis|D|Es|E|F|Fis|G|As|A|B|H)[1-8]$/.test(t);
   const vnesi = (cilj, h) => { for (const o in cilj) for (const k of [0, 1]) if (h && h[o] && veljaven(h[o][k])) cilj[o][k] = h[o][k]; };
   const h = JSON.parse(localStorage.getItem("harmonika-modeli"));
-  const znan = localStorage.getItem("harmonika-klavzar-2");          // enkrat zamenjaj stare tone Klavžarja s posnetimi
-  if (h) for (const m in modeli) if (znan || m !== "Klavžar") vnesi(modeli[m], h[m]);
-  if (!znan) { if (h) localStorage.setItem("harmonika-modeli", JSON.stringify(modeli)); localStorage.setItem("harmonika-klavzar-2", "1"); }
+  const znan = {"Klavžar":"harmonika-klavzar-2", "Goter":"harmonika-goter-2"}, nov = m => znan[m] && !localStorage.getItem(znan[m]);   // enkrat zamenjaj stare tone s posnetimi
+  if (h) { for (const m in modeli) if (!nov(m)) vnesi(modeli[m], h[m]); localStorage.setItem("harmonika-modeli", JSON.stringify(modeli)); }
+  for (const m in znan) localStorage.setItem(znan[m], "1");
   const m = localStorage.getItem("harmonika-model"); if (m in modeli) $("model").value = m;
 } catch (e) {}
 let tonS = modeli[$("model").value];
@@ -756,7 +759,7 @@ function izpisS(){                        // za kopiranje; vedno v uglasitvi C-F
 let ustaviPoskus = null, uraPoskus = 0;
 function poskusi(t, premik = 0){
   pripraviZvok(); clearTimeout(uraPoskus); if (ustaviPoskus) ustaviPoskus();
-  ustaviPoskus = zaigraj([midi(t) + premik], "mel");
+  ustaviPoskus = zaigraj([midi(t) + premik], "mel", true);
   uraPoskus = setTimeout(() => { ustaviPoskus(); ustaviPoskus = null; }, 700);
 }
 function tabelaS(){
